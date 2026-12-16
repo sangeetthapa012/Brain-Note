@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Fredoka', 'Nunito', sans-serif;
+    --font-hand: 'Patrick Hand', 'Comic Neue', cursive, sans-serif;
+    --ink: #1e1b18;
+    --paper: #fffdf7;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    font-family: var(--font-hand);
+    color: var(--ink);
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-hand {
+  font-family: var(--font-hand);
+}
+
+/* Natural wooden desk texture */
+.wood-desk-bg {
+  background-color: #d7b282;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(139, 90, 43, 0.06) 0px,
+      rgba(139, 90, 43, 0.06) 3px,
+      transparent 3px,
+      transparent 18px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 240, 214, 0.12) 0px,
+      rgba(255, 240, 214, 0.12) 8px,
+      transparent 8px,
+      transparent 44px
+    ),
+    radial-gradient(ellipse at 50% 35%, rgba(255, 238, 210, 0.45), rgba(168, 118, 66, 0.35));
+}
+
+/* Notebook paper ruled lines */
+.notebook-paper {
+  background-color: #fffdf7;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 31px,
+    rgba(96, 165, 250, 0.25) 31px,
+    rgba(96, 165, 250, 0.25) 32.5px
+  );
+  background-position: 0 18px;
+}
+
+/* Hand-drawn tactile button styles */
+.sketch-btn {
+  border: 3px solid #1e1b18;
+  box-shadow: 0 4px 0 #1e1b18;
+  transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sketch-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 #1e1b18;
+}
+
+.sketch-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #1e1b18;
+}
+
+.sketch-card {
+  border: 3px solid #1e1b18;
+  box-shadow: 3px 4px 0 rgba(30, 27, 24, 0.9);
+}
+
+.sketch-card-sm {
+  border: 2.5px solid #1e1b18;
+  box-shadow: 2px 3px 0 rgba(30, 27, 24, 0.85);
+}
+
+/* Playful animations */
+@keyframes float-bob {
+  0%, 100% {
+    transform: translateY(0px) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(1.5deg);
+  }
+}
+
+@keyframes wiggle-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px) rotate(-2deg); }
+  40% { transform: translateX(7px) rotate(2deg); }
+  60% { transform: translateX(-5px) rotate(-1deg); }
+  80% { transform: translateX(5px) rotate(1deg); }
+}
+
+@keyframes pop-in {
+  0% { transform: scale(0.75); opacity: 0; }
+  70% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes pulse-gentle {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+.animate-float-bob {
+  animation: float-bob 3.2s ease-in-out infinite;
+}
+
+.animate-wiggle-shake {
+  animation: wiggle-shake 0.38s ease-in-out;
+}
+
+.animate-pop-in {
+  animation: pop-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-pulse-gentle {
+  animation: pulse-gentle 2.4s ease-in-out infinite;
+}
+
+/* Hide scrollbars cleanly while keeping scrollability */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

@@ -1,0 +1,402 @@
+{
+  "entities": {
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Cloud-saved puzzle progression, currency balance, daily challenges, VIP/shop entitlements, and settings for an authenticated player.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the player who owns this save."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Display name shown in the player's cloud save modal."
+        },
+        "currentLevel": {
+          "type": "integer",
+          "description": "Currently selected puzzle level (1 to 669)."
+        },
+        "highestUnlockedLevel": {
+          "type": "integer",
+          "description": "Highest unlocked puzzle level (1 to 669)."
+        },
+        "completedLevels": {
+          "type": "array",
+          "description": "List of completed puzzle level numbers."
+        },
+        "skippedLevels": {
+          "type": "array",
+          "description": "List of skipped puzzle level numbers."
+        },
+        "unlockedHints": {
+          "type": "array",
+          "description": "List of puzzle IDs with unlocked hints."
+        },
+        "revealedAnswers": {
+          "type": "array",
+          "description": "List of puzzle IDs with revealed answers."
+        },
+        "lightbulbs": {
+          "type": "integer",
+          "description": "Player's lightbulb currency balance."
+        },
+        "dailyCompletedDates": {
+          "type": "array",
+          "description": "Completed daily challenge keys (e.g., day-1, day-2)."
+        },
+        "dailyLastCompletedAt": {
+          "type": "integer",
+          "description": "Epoch timestamp in milliseconds of the last completed daily challenge (0 if none)."
+        },
+        "dailyLoginAt": {
+          "type": "integer",
+          "description": "Epoch timestamp in milliseconds of the user login anchor used for the 24-hour daily challenge unlock (0 if unset)."
+        },
+        "soundEnabled": {
+          "type": "boolean",
+          "description": "Whether sound effects are enabled."
+        },
+        "musicEnabled": {
+          "type": "boolean",
+          "description": "Whether background music is enabled."
+        },
+        "vibrationEnabled": {
+          "type": "boolean",
+          "description": "Whether haptic vibration is enabled."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "es", "fr", "de"],
+          "maxLength": 5,
+          "description": "Selected UI language code."
+        },
+        "ratingStars": {
+          "type": "integer",
+          "description": "Star rating submitted by the player (0 to 5)."
+        },
+        "ratingSubmittedAt": {
+          "type": "integer",
+          "description": "Epoch timestamp in milliseconds when the rating was submitted (0 if unrated)."
+        },
+        "isVip": {
+          "type": "boolean",
+          "description": "Whether VIP membership has been granted by an admin."
+        },
+        "adsRemoved": {
+          "type": "boolean",
+          "description": "Whether ads removal has been granted by an admin."
+        },
+        "claimedSocials": {
+          "type": "array",
+          "description": "List of social platform IDs whose bonus has been claimed."
+        },
+        "claimedGrantBulbs": {
+          "type": "integer",
+          "description": "Cumulative admin-granted lightbulbs already credited to this account."
+        },
+        "recentTransactions": {
+          "type": "array",
+          "description": "Recent lightbulb transactions (bounded to 50 entries)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the save document was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest save update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "currentLevel",
+        "highestUnlockedLevel",
+        "completedLevels",
+        "skippedLevels",
+        "unlockedHints",
+        "revealedAnswers",
+        "lightbulbs",
+        "dailyCompletedDates",
+        "dailyLastCompletedAt",
+        "dailyLoginAt",
+        "soundEnabled",
+        "musicEnabled",
+        "vibrationEnabled",
+        "language",
+        "ratingStars",
+        "ratingSubmittedAt",
+        "isVip",
+        "adsRemoved",
+        "claimedSocials",
+        "claimedGrantBulbs",
+        "recentTransactions",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivateAccount": {
+      "title": "UserPrivateAccount",
+      "description": "Isolated PII metadata (email and avatar URL) strictly restricted to the owning user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Verified Google account email address."
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 512,
+          "description": "Google account profile photo URL."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the private account record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the private account record was updated."
+        }
+      },
+      "required": ["ownerId", "email", "photoUrl", "createdAt", "updatedAt"]
+    },
+    "AdminGrant": {
+      "title": "AdminGrant",
+      "description": "Admin-assigned VIP, No-Ads, and lightbulb pack entitlements keyed by user Gmail.",
+      "type": "object",
+      "properties": {
+        "targetEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Lowercase Gmail address of the recipient user."
+        },
+        "grantVip": {
+          "type": "boolean",
+          "description": "Whether VIP membership is granted."
+        },
+        "grantAdsRemoved": {
+          "type": "boolean",
+          "description": "Whether Remove Ads is granted."
+        },
+        "bonusBulbs": {
+          "type": "integer",
+          "description": "Total cumulative lightbulbs granted by admin to this Gmail."
+        },
+        "grantedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin UID who created or updated this grant."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the grant was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the grant was updated."
+        }
+      },
+      "required": [
+        "targetEmail",
+        "grantVip",
+        "grantAdsRemoved",
+        "bonusBulbs",
+        "grantedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PurchaseRequest": {
+      "title": "PurchaseRequest",
+      "description": "User-submitted request for VIP or a Shop pack awaiting Admin approval.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the requesting user."
+        },
+        "requesterEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Verified Gmail address of the requesting user."
+        },
+        "requesterName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Display name of the requesting user."
+        },
+        "itemId": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Shop or VIP item identifier."
+        },
+        "itemTitle": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Human-readable name of the requested pack."
+        },
+        "priceLabel": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Display price label of the requested pack."
+        },
+        "bulbs": {
+          "type": "integer",
+          "description": "Lightbulbs included in the requested pack."
+        },
+        "unlockVip": {
+          "type": "boolean",
+          "description": "Whether this request includes VIP."
+        },
+        "removeAds": {
+          "type": "boolean",
+          "description": "Whether this request includes Remove Ads."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"],
+          "maxLength": 16,
+          "description": "Approval state of the request."
+        },
+        "reviewedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Admin UID who reviewed the request (empty while pending)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the request was submitted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the request was updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "requesterEmail",
+        "requesterName",
+        "itemId",
+        "itemTitle",
+        "priceLabel",
+        "bulbs",
+        "unlockVip",
+        "removeAds",
+        "status",
+        "reviewedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AppRating": {
+      "title": "AppRating",
+      "description": "Star rating submitted by a player between Level 3 and Level 4, delivered to the admin email inbox.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the rating player."
+        },
+        "raterEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Gmail address of the player."
+        },
+        "raterName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Display name of the player."
+        },
+        "recipientEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Admin email recipient (thapasangeet2@gmail.com)."
+        },
+        "stars": {
+          "type": "integer",
+          "description": "Star rating from 1 to 5."
+        },
+        "comment": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional feedback comment."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the rating was submitted."
+        }
+      },
+      "required": [
+        "ownerId",
+        "raterEmail",
+        "raterName",
+        "recipientEmail",
+        "stars",
+        "comment",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProgress"
+      },
+      "description": "Per-user cloud save document containing game progression and admin-verified entitlements."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": {
+        "$ref": "#/entities/UserPrivateAccount"
+      },
+      "description": "Private PII subcollection (docId = 'account') strictly readable and writable only by the owner."
+    },
+    "/grants/{grantId}": {
+      "schema": {
+        "$ref": "#/entities/AdminGrant"
+      },
+      "description": "Admin-managed VIP, Remove Ads, and lightbulb grants keyed by sanitized user Gmail."
+    },
+    "/purchaseRequests/{requestId}": {
+      "schema": {
+        "$ref": "#/entities/PurchaseRequest"
+      },
+      "description": "User requests for VIP or Shop items pending admin approval."
+    },
+    "/ratings/{ratingId}": {
+      "schema": {
+        "$ref": "#/entities/AppRating"
+      },
+      "description": "Player app ratings submitted for admin review (thapasangeet2@gmail.com)."
+    }
+  }
+}

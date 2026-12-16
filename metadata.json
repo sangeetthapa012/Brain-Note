@@ -1,0 +1,6 @@
+{
+  "name": "BrainNote: Sketchbook Quiz",
+  "description": "A playful hand-drawn notebook brain-training puzzle game with 669 levels, daily challenges, drag-and-drop riddles, and lightbulb rewards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

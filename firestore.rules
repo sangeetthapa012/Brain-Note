@@ -1,0 +1,452 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email is string && request.auth.token.email.lower() == 'thapasangeet2@gmail.com')
+      );
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function emailGrantKey(email) {
+      return 'g_' + email.lower().replace('[^a-z0-9]', '_');
+    }
+
+    function userGrantPath() {
+      return /databases/$(database)/documents/grants/$(emailGrantKey(request.auth.token.email));
+    }
+
+    function hasValidUserGrant() {
+      return request.auth.token.email is string
+        && exists(userGrantPath())
+        && get(userGrantPath()).data.targetEmail == request.auth.token.email.lower();
+    }
+
+    function hasApprovedVip() {
+      return hasValidUserGrant() && get(userGrantPath()).data.grantVip == true;
+    }
+
+    function hasApprovedNoAds() {
+      return hasValidUserGrant() && get(userGrantPath()).data.grantAdsRemoved == true;
+    }
+
+    function approvedBonusBulbs() {
+      return hasValidUserGrant() ? get(userGrantPath()).data.bonusBulbs : 0;
+    }
+
+    function isValidUserProgress(data) {
+      return data.keys().hasAll([
+        'ownerId',
+        'displayName',
+        'currentLevel',
+        'highestUnlockedLevel',
+        'completedLevels',
+        'skippedLevels',
+        'unlockedHints',
+        'revealedAnswers',
+        'lightbulbs',
+        'dailyCompletedDates',
+        'dailyLastCompletedAt',
+        'dailyLoginAt',
+        'soundEnabled',
+        'musicEnabled',
+        'vibrationEnabled',
+        'language',
+        'ratingStars',
+        'ratingSubmittedAt',
+        'isVip',
+        'adsRemoved',
+        'claimedSocials',
+        'claimedGrantBulbs',
+        'recentTransactions',
+        'createdAt',
+        'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId',
+        'displayName',
+        'currentLevel',
+        'highestUnlockedLevel',
+        'completedLevels',
+        'skippedLevels',
+        'unlockedHints',
+        'revealedAnswers',
+        'lightbulbs',
+        'dailyCompletedDates',
+        'dailyLastCompletedAt',
+        'dailyLoginAt',
+        'soundEnabled',
+        'musicEnabled',
+        'vibrationEnabled',
+        'language',
+        'ratingStars',
+        'ratingSubmittedAt',
+        'isVip',
+        'adsRemoved',
+        'claimedSocials',
+        'claimedGrantBulbs',
+        'recentTransactions',
+        'createdAt',
+        'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.displayName is string && data.displayName.size() <= 100
+      && data.currentLevel is int && data.currentLevel >= 1 && data.currentLevel <= 669
+      && data.highestUnlockedLevel is int && data.highestUnlockedLevel >= 1 && data.highestUnlockedLevel <= 669
+      && data.completedLevels is list && data.completedLevels.size() <= 700
+      && (data.completedLevels.size() == 0 || data.completedLevels[0] is int)
+      && data.skippedLevels is list && data.skippedLevels.size() <= 700
+      && (data.skippedLevels.size() == 0 || data.skippedLevels[0] is int)
+      && data.unlockedHints is list && data.unlockedHints.size() <= 700
+      && (data.unlockedHints.size() == 0 || (data.unlockedHints[0] is string && data.unlockedHints[0].size() <= 128))
+      && data.revealedAnswers is list && data.revealedAnswers.size() <= 700
+      && (data.revealedAnswers.size() == 0 || (data.revealedAnswers[0] is string && data.revealedAnswers[0].size() <= 128))
+      && data.lightbulbs is int && data.lightbulbs >= 0 && data.lightbulbs <= 1000000
+      && data.dailyCompletedDates is list && data.dailyCompletedDates.size() <= 500
+      && (data.dailyCompletedDates.size() == 0 || (data.dailyCompletedDates[0] is string && data.dailyCompletedDates[0].size() <= 32))
+      && data.dailyLastCompletedAt is int && data.dailyLastCompletedAt >= 0
+      && data.dailyLoginAt is int && data.dailyLoginAt >= 0
+      && data.soundEnabled is bool
+      && data.musicEnabled is bool
+      && data.vibrationEnabled is bool
+      && data.language is string && data.language.size() <= 5 && data.language in ['en', 'es', 'fr', 'de']
+      && data.ratingStars is int && data.ratingStars >= 0 && data.ratingStars <= 5
+      && data.ratingSubmittedAt is int && data.ratingSubmittedAt >= 0
+      && data.isVip is bool
+      && data.adsRemoved is bool
+      && data.claimedSocials is list && data.claimedSocials.size() <= 10
+      && (data.claimedSocials.size() == 0 || (data.claimedSocials[0] is string && data.claimedSocials[0].size() <= 32))
+      && data.claimedGrantBulbs is int && data.claimedGrantBulbs >= 0 && data.claimedGrantBulbs <= 1000000
+      && data.recentTransactions is list && data.recentTransactions.size() <= 50
+      && (data.recentTransactions.size() == 0 || data.recentTransactions[0] is map)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateAccount(data) {
+      return data.keys().hasAll([
+        'ownerId',
+        'email',
+        'photoUrl',
+        'createdAt',
+        'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId',
+        'email',
+        'photoUrl',
+        'createdAt',
+        'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && data.email is string && data.email.size() <= 254
+      && data.photoUrl is string && data.photoUrl.size() <= 512
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminGrant(data) {
+      return data.keys().hasAll([
+        'targetEmail',
+        'grantVip',
+        'grantAdsRemoved',
+        'bonusBulbs',
+        'grantedBy',
+        'createdAt',
+        'updatedAt'
+      ]) && data.keys().hasOnly([
+        'targetEmail',
+        'grantVip',
+        'grantAdsRemoved',
+        'bonusBulbs',
+        'grantedBy',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.targetEmail is string && data.targetEmail.size() >= 3 && data.targetEmail.size() <= 254
+      && data.grantVip is bool
+      && data.grantAdsRemoved is bool
+      && data.bonusBulbs is int && data.bonusBulbs >= 0 && data.bonusBulbs <= 1000000
+      && isValidId(data.grantedBy)
+      && data.grantedBy == request.auth.uid
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidPurchaseRequest(data) {
+      return data.keys().hasAll([
+        'ownerId',
+        'requesterEmail',
+        'requesterName',
+        'itemId',
+        'itemTitle',
+        'priceLabel',
+        'bulbs',
+        'unlockVip',
+        'removeAds',
+        'status',
+        'reviewedBy',
+        'createdAt',
+        'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId',
+        'requesterEmail',
+        'requesterName',
+        'itemId',
+        'itemTitle',
+        'priceLabel',
+        'bulbs',
+        'unlockVip',
+        'removeAds',
+        'status',
+        'reviewedBy',
+        'createdAt',
+        'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.requesterEmail is string && data.requesterEmail.size() >= 3 && data.requesterEmail.size() <= 254
+      && data.requesterName is string && data.requesterName.size() <= 100
+      && data.itemId is string && data.itemId.size() >= 1 && data.itemId.size() <= 64
+      && data.itemTitle is string && data.itemTitle.size() >= 1 && data.itemTitle.size() <= 100
+      && data.priceLabel is string && data.priceLabel.size() <= 32
+      && data.bulbs is int && data.bulbs >= 0 && data.bulbs <= 10000
+      && data.unlockVip is bool
+      && data.removeAds is bool
+      && data.status is string && data.status.size() <= 16 && data.status in ['pending', 'approved', 'rejected']
+      && data.reviewedBy is string && data.reviewedBy.size() <= 128
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidAppRating(data) {
+      return data.keys().hasAll([
+        'ownerId',
+        'raterEmail',
+        'raterName',
+        'recipientEmail',
+        'stars',
+        'comment',
+        'createdAt'
+      ]) && data.keys().hasOnly([
+        'ownerId',
+        'raterEmail',
+        'raterName',
+        'recipientEmail',
+        'stars',
+        'comment',
+        'createdAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && data.raterEmail is string && data.raterEmail.size() >= 3 && data.raterEmail.size() <= 254
+      && data.raterName is string && data.raterName.size() <= 100
+      && data.recipientEmail == 'thapasangeet2@gmail.com'
+      && data.stars is int && data.stars >= 1 && data.stars <= 5
+      && data.comment is string && data.comment.size() <= 500
+      && data.createdAt is timestamp;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isVerifiedUser() && (request.auth.uid == adminId || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    match /grants/{grantId} {
+      allow get: if isValidId(grantId)
+        && isVerifiedUser()
+        && (isAdmin() || (resource != null && resource.data.targetEmail == request.auth.token.email.lower()));
+      allow list: if isVerifiedUser()
+        && (isAdmin() || resource.data.targetEmail == request.auth.token.email.lower());
+      allow create: if isValidId(grantId)
+        && isAdmin()
+        && isValidAdminGrant(incoming())
+        && grantId == emailGrantKey(incoming().targetEmail)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(grantId)
+        && isAdmin()
+        && isValidAdminGrant(incoming())
+        && incoming().targetEmail == existing().targetEmail
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'grantVip',
+          'grantAdsRemoved',
+          'bonusBulbs',
+          'grantedBy',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(grantId) && isAdmin();
+    }
+
+    match /purchaseRequests/{requestId} {
+      allow get: if isValidId(requestId)
+        && isVerifiedUser()
+        && (isAdmin() || resource.data.ownerId == request.auth.uid);
+      allow list: if isVerifiedUser()
+        && (isAdmin() || resource.data.ownerId == request.auth.uid);
+      allow create: if isValidId(requestId)
+        && isVerifiedUser()
+        && isValidPurchaseRequest(incoming())
+        && incoming().ownerId == request.auth.uid
+        && request.auth.token.email is string
+        && incoming().requesterEmail == request.auth.token.email.lower()
+        && incoming().status == 'pending'
+        && incoming().reviewedBy == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(requestId)
+        && isAdmin()
+        && isValidPurchaseRequest(incoming())
+        && existing().status == 'pending'
+        && incoming().status in ['approved', 'rejected']
+        && incoming().ownerId == existing().ownerId
+        && incoming().requesterEmail == existing().requesterEmail
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().reviewedBy == request.auth.uid
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status',
+          'reviewedBy',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(requestId) && isAdmin();
+    }
+
+    match /ratings/{ratingId} {
+      allow get: if isValidId(ratingId)
+        && isVerifiedUser()
+        && (isAdmin() || resource.data.ownerId == request.auth.uid);
+      allow list: if isVerifiedUser()
+        && (isAdmin() || resource.data.ownerId == request.auth.uid);
+      allow create: if isValidId(ratingId)
+        && isVerifiedUser()
+        && isValidAppRating(incoming())
+        && incoming().ownerId == request.auth.uid
+        && request.auth.token.email is string
+        && incoming().raterEmail == request.auth.token.email.lower()
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(ratingId) && isAdmin();
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProgress(incoming())
+        && incoming().ownerId == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (isAdmin() || (
+          (incoming().isVip == false || hasApprovedVip())
+          && (incoming().adsRemoved == false || hasApprovedNoAds())
+          && (incoming().claimedGrantBulbs == 0 || incoming().claimedGrantBulbs <= approvedBonusBulbs())
+        ));
+      allow update: if isValidId(userId)
+        && (isOwner(userId) || isAdmin())
+        && isValidUserProgress(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'currentLevel',
+          'highestUnlockedLevel',
+          'completedLevels',
+          'skippedLevels',
+          'unlockedHints',
+          'revealedAnswers',
+          'lightbulbs',
+          'dailyCompletedDates',
+          'dailyLastCompletedAt',
+          'dailyLoginAt',
+          'soundEnabled',
+          'musicEnabled',
+          'vibrationEnabled',
+          'language',
+          'ratingStars',
+          'ratingSubmittedAt',
+          'isVip',
+          'adsRemoved',
+          'claimedSocials',
+          'claimedGrantBulbs',
+          'recentTransactions',
+          'updatedAt'
+        ])
+        && (isAdmin() || (
+          (incoming().isVip == existing().isVip || (incoming().isVip == true && hasApprovedVip()) || incoming().isVip == false)
+          && (incoming().adsRemoved == existing().adsRemoved || (incoming().adsRemoved == true && hasApprovedNoAds()) || incoming().adsRemoved == false)
+          && incoming().claimedGrantBulbs >= existing().claimedGrantBulbs
+          && (incoming().claimedGrantBulbs == existing().claimedGrantBulbs || incoming().claimedGrantBulbs <= approvedBonusBulbs())
+        ));
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+
+      match /private/{docId} {
+        allow get: if isValidId(userId)
+          && isValidId(docId)
+          && docId == 'account'
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if false;
+        allow create: if isValidId(userId)
+          && isValidId(docId)
+          && docId == 'account'
+          && isOwner(userId)
+          && isValidPrivateAccount(incoming())
+          && incoming().ownerId == userId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId)
+          && isValidId(docId)
+          && docId == 'account'
+          && isOwner(userId)
+          && isValidPrivateAccount(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'email',
+            'photoUrl',
+            'updatedAt'
+          ])
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow delete: if isValidId(userId)
+          && isValidId(docId)
+          && docId == 'account'
+          && isOwner(userId);
+      }
+    }
+  }
+}
