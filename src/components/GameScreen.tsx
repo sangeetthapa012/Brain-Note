@@ -4,6 +4,7 @@ import { GameProgress, PuzzleDefinition } from '../types/game';
 import { PuzzleRenderer } from './PuzzleRenderer';
 import { BottomControlPanel } from './BottomControlPanel';
 import { ConfettiBurst } from './ConfettiBurst';
+import { UnityAdBanner } from './UnityAdBanner';
 import { t } from '../utils/i18n';
 import { soundEngine } from '../utils/sound';
 import { getDailyAvailability } from '../utils/progressManager';
@@ -52,17 +53,32 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   // Dragging state for lateral "drag_question_text" puzzle
   const [qOffset, setQOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const qDragRef = useRef<{ sx: number; sy: number; ox: number; oy: number } | null>(null);
+  const wrongTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
+    if (wrongTimerRef.current !== null) {
+      window.clearTimeout(wrongTimerRef.current);
+      wrongTimerRef.current = null;
+    }
     setFeedback('none');
     setFeedbackMsg('');
     setShowConfetti(false);
     setExternalTrigger(0);
     setQOffset({ x: 0, y: 0 });
+    return () => {
+      if (wrongTimerRef.current !== null) {
+        window.clearTimeout(wrongTimerRef.current);
+        wrongTimerRef.current = null;
+      }
+    };
   }, [puzzle.id]);
 
   const handleSolve = () => {
     if (feedback === 'correct') return;
+    if (wrongTimerRef.current !== null) {
+      window.clearTimeout(wrongTimerRef.current);
+      wrongTimerRef.current = null;
+    }
     soundEngine.playSuccess();
     setFeedback('correct');
     setFeedbackMsg(puzzle.successResponse);
@@ -73,7 +89,11 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     soundEngine.playError();
     setFeedback('wrong');
     setFeedbackMsg(msg || puzzle.failureResponse);
-    setTimeout(() => {
+    if (wrongTimerRef.current !== null) {
+      window.clearTimeout(wrongTimerRef.current);
+    }
+    wrongTimerRef.current = window.setTimeout(() => {
+      wrongTimerRef.current = null;
       setFeedback((cur) => (cur === 'wrong' ? 'none' : cur));
     }, 1500);
   };
@@ -146,10 +166,13 @@ export const GameScreen: React.FC<GameScreenProps> = ({
             const ny = qDragRef.current.oy + (e.clientY - qDragRef.current.sy);
             setQOffset({ x: nx, y: ny });
           }}
-          onPointerUp={() => {
+          onPointerUp={(e) => {
             if (!qDragRef.current) return;
+            const nx = qDragRef.current.ox + (e.clientX - qDragRef.current.sx);
+            const ny = qDragRef.current.oy + (e.clientY - qDragRef.current.sy);
             qDragRef.current = null;
-            if (Math.hypot(qOffset.x, qOffset.y) > 75 && feedback !== 'correct') {
+            setQOffset({ x: nx, y: ny });
+            if (Math.hypot(nx, ny) > 75 && feedback !== 'correct') {
               soundEngine.playPop();
               setExternalTrigger((v) => v + 1);
             }
@@ -317,6 +340,11 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         onDaily={onOpenDaily}
         onVideoReward={onOpenVideoReward}
         onSkip={onOpenSkip}
+      />
+
+      {/* Unity Ads Banner (hidden when VIP or Ads Removed) */}
+      <UnityAdBanner
+        adsDisabled={Boolean(progress.shop?.adsRemoved || progress.shop?.isVip)}
       />
     </div>
   );

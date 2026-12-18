@@ -4,12 +4,13 @@ import { Check, Copy, RefreshCw, Send } from 'lucide-react';
 import { soundEngine } from '../../utils/sound';
 import { BrainMascot } from '../BrainMascot';
 import { submitPurchaseRequest } from '../../utils/cloudSave';
+import { RefreshGrantsResult } from '../../types/game';
 
 interface VipModalProps {
   isVip: boolean;
   authUser: User | null;
   onRequireLogin: () => void;
-  onCheckApproval: () => Promise<boolean>;
+  onCheckApproval: () => Promise<RefreshGrantsResult>;
   onClose: () => void;
 }
 
@@ -159,11 +160,19 @@ export const VipModal: React.FC<VipModalProps> = ({
     setChecking(true);
     setRequestNotice(null);
     try {
-      const granted = await onCheckApproval();
+      const res = await onCheckApproval();
+      if (res.vipApproved) {
+        setRequestNotice('VIP access approved and activated!');
+      } else if (res.newlyAddedBulbs > 0 || res.adsRemovedApproved) {
+        setRequestNotice(
+          'Bonus rewards synced to your account, while VIP is still pending admin approval.'
+        );
+      } else {
+        setRequestNotice('Still pending admin approval for your Gmail ID.');
+      }
+    } catch (err) {
       setRequestNotice(
-        granted
-          ? 'VIP access approved and activated!'
-          : 'Still pending admin approval for your Gmail ID.'
+        err instanceof Error ? err.message : 'Could not check admin approval right now.'
       );
     } finally {
       setChecking(false);

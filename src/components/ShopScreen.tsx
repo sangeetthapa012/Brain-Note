@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { User } from 'firebase/auth';
 import {
   ArrowLeft,
@@ -12,7 +12,7 @@ import {
   Send,
   ShieldCheck,
 } from 'lucide-react';
-import { GameProgress } from '../types/game';
+import { GameProgress, RefreshGrantsResult } from '../types/game';
 import { soundEngine } from '../utils/sound';
 import { submitPurchaseRequest } from '../utils/cloudSave';
 import { ModalShell } from './modals/ModalShell';
@@ -34,7 +34,7 @@ interface ShopScreenProps {
   onOpenHistory: () => void;
   onWatchFreeAd: () => void;
   onRequireLogin: () => void;
-  onCheckApproval: () => Promise<boolean>;
+  onCheckApproval: () => Promise<RefreshGrantsResult>;
   onOpenAdmin: () => void;
   onClaimSocial: (platformId: string, label: string) => void;
 }
@@ -198,14 +198,29 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
   const [checkingAccess, setCheckingAccess] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
   const isVip = Boolean(progress.shop?.isVip);
   const adsRemoved = Boolean(progress.shop?.adsRemoved);
   const claimedSocials = progress.shop?.claimedSocials || [];
 
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
   const showToast = (msg: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setToast(msg);
-    window.setTimeout(() => setToast(null), 2600);
+    toastTimerRef.current = window.setTimeout(() => {
+      toastTimerRef.current = null;
+      setToast(null);
+    }, 2600);
   };
 
   const setConfirmItem = (item: ShopPurchasePayload) => {
@@ -234,13 +249,15 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
   const handleRefreshAccess = async () => {
     setCheckingAccess(true);
     try {
-      const granted = await onCheckApproval();
+      const res = await onCheckApproval();
       showToast(
-        granted
+        res.anyGrant
           ? 'Admin-granted rewards synced to your account!'
           : 'No new admin grants found yet.'
       );
-      if (granted) setRequestItem(null);
+      if (res.anyGrant) setRequestItem(null);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not sync admin access.');
     } finally {
       setCheckingAccess(false);
     }

@@ -18,7 +18,7 @@ import {
   serializeProgressSnapshot,
   submitAppRatingToCloud,
 } from './utils/cloudSave';
-import { GameProgress, ScreenType } from './types/game';
+import { GameProgress, RefreshGrantsResult, ScreenType } from './types/game';
 import {
   formatDailyLabel,
   getDailyAvailability,
@@ -40,6 +40,11 @@ import {
   VIDEO_REWARD_AMOUNT,
 } from './utils/currencyManager';
 import { soundEngine } from './utils/sound';
+import {
+  initUnityAds,
+  showUnityInterstitialAd,
+  UNITY_PLACEMENTS,
+} from './utils/unityAds';
 import { getDailyPuzzle, getPuzzleForLevel } from './data/puzzleCatalog';
 import { NotebookFrame } from './components/NotebookFrame';
 import { HomeScreen } from './components/HomeScreen';
@@ -111,6 +116,12 @@ export default function App() {
       progress.settings.vibrationEnabled
     );
   }, [progress]);
+
+  // Initialize Unity Ads bridge once splash settles
+  useEffect(() => {
+    if (!splashDone) return;
+    initUnityAds();
+  }, [splashDone]);
 
   // Subscribe to Firebase Authentication state & load/merge cloud save + admin grants on sign-in
   useEffect(() => {
@@ -216,12 +227,21 @@ export default function App() {
     await signOut(auth);
   }, []);
 
-  const handleRefreshGrants = useCallback(async (): Promise<boolean> => {
-    if (!authUser?.email) return false;
+  const handleRefreshGrants = useCallback(async (): Promise<RefreshGrantsResult> => {
+    if (!authUser?.email) {
+      return {
+        anyGrant: false,
+        vipApproved: false,
+        adsRemovedApproved: false,
+        newlyAddedBulbs: 0,
+      };
+    }
     setSyncBusy(true);
     try {
       const grant = await fetchUserGrantByEmail(authUser.email);
+      const prevBulbs = progressRef.current.lightbulbs;
       const next = applyAdminGrantToProgress(progressRef.current, grant, isAdmin);
+      const newlyAddedBulbs = Math.max(0, next.lightbulbs - prevBulbs);
       const changed =
         serializeProgressSnapshot(next) !== serializeProgressSnapshot(progressRef.current);
       if (changed) {
@@ -231,7 +251,14 @@ export default function App() {
         lastSavedSnapshotRef.current = serializeProgressSnapshot(next);
         setLastSyncedAt(Date.now());
       }
-      return Boolean(grant && (grant.grantVip || grant.grantAdsRemoved || grant.bonusBulbs > 0));
+      return {
+        anyGrant: Boolean(
+          grant && (grant.grantVip || grant.grantAdsRemoved || grant.bonusBulbs > 0)
+        ),
+        vipApproved: Boolean(next.shop?.isVip),
+        adsRemovedApproved: Boolean(next.shop?.adsRemoved),
+        newlyAddedBulbs,
+      };
     } finally {
       setSyncBusy(false);
     }
@@ -355,13 +382,13 @@ export default function App() {
   };
 
   const handleNextFromReward = () => {
+    const adsDisabled = Boolean(progress.shop?.adsRemoved || progress.shop?.isVip);
     if (activeDailyDate) {
       setActiveDailyDate(null);
       setScreen('LEVELS');
-      return;
-    }
-    if (activePuzzle.level === 3 && progress.rating.submittedAt === null) {
-      setScreen('RATE');
+      if (!adsDisabled) {
+        void showUnityInterstitialAd(UNITY_PLACEMENTS.interstitial);
+      }
       return;
     }
     const nextLvl = Math.min(MAX_LEVELS, activePuzzle.level + 1);
@@ -370,7 +397,14 @@ export default function App() {
       currentLevel: nextLvl,
       highestUnlockedLevel: Math.max(prev.highestUnlockedLevel, nextLvl),
     }));
+    if (activePuzzle.level === 3 && progress.rating.submittedAt === null) {
+      setScreen('RATE');
+      return;
+    }
     setScreen('GAME');
+    if (!adsDisabled && activePuzzle.level >= 2 && activePuzzle.level % 2 === 0) {
+      void showUnityInterstitialAd(UNITY_PLACEMENTS.interstitial);
+    }
   };
 
   const handleUnlockHint = () => {
@@ -429,6 +463,10 @@ export default function App() {
     setModal('none');
     if (activePuzzle.level === 3 && res.nextProgress.rating.submittedAt === null) {
       setScreen('RATE');
+      return;
+    }
+    if (!progress.shop?.adsRemoved && !progress.shop?.isVip) {
+      void showUnityInterstitialAd(UNITY_PLACEMENTS.interstitial);
     }
   };
 
@@ -490,6 +528,11 @@ export default function App() {
     }));
     setScreen('GAME');
   };
+
+  const openStandardVideoReward = useCallback(() => {
+    setVideoBonusAmount(VIDEO_REWARD_AMOUNT);
+    setModal('video');
+  }, []);
 
   const handleResetProgress = () => {
     const fresh = resetProgressStorage();
@@ -588,7 +631,7 @@ export default function App() {
             setActiveDailyDate(null);
             setScreen('DAILY');
           }}
-          onOpenVideoReward={() => setModal('video')}
+          onOpenVideoReward={openStandardVideoReward}
           onOpenSkip={() => setModal('skip')}
           onPuzzleSolved={handlePuzzleSolved}
         />
@@ -629,7 +672,7 @@ export default function App() {
             setActiveDailyDate(null);
             setScreen('DAILY');
           }}
-          onOpenVideoReward={() => setModal('video')}
+          onOpenVideoReward={openStandardVideoReward}
           onSkipToLevel4={handleAdvanceToLevel4FromRate}
           onSubmitRating={(stars) => {
             handleSubmitRating(stars);
@@ -647,7 +690,7 @@ export default function App() {
           answerRevealed={progress.revealedAnswers.includes(activePuzzle.id)}
           onUnlockHint={handleUnlockHint}
           onRevealAnswer={handleRevealAnswer}
-          onOpenVideoReward={() => setModal('video')}
+          onOpenVideoReward={openStandardVideoReward}
           onClose={() => setModal('none')}
         />
       )}
@@ -657,7 +700,7 @@ export default function App() {
           level={activePuzzle.level}
           lightbulbs={progress.lightbulbs}
           onConfirmSkip={handleConfirmSkip}
-          onOpenVideoReward={() => setModal('video')}
+          onOpenVideoReward={openStandardVideoReward}
           onClose={() => setModal('none')}
         />
       )}
@@ -710,7 +753,7 @@ export default function App() {
       {modal === 'currency' && (
         <CurrencyModal
           progress={progress}
-          onOpenVideoReward={() => setModal('video')}
+          onOpenVideoReward={openStandardVideoReward}
           onShareApp={handleShareReward}
           onOpenDaily={() => {
             setActiveDailyDate(null);

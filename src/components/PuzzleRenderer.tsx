@@ -67,6 +67,9 @@ export const PuzzleRenderer: React.FC<PuzzleRendererProps> = ({
     origY: number;
     moved: boolean;
   } | null>(null);
+  const latestPositionsRef = useRef<Record<string, ObjPos>>({});
+  const onSolveRef = useRef(onSolve);
+  onSolveRef.current = onSolve;
 
   // Reset all state when puzzle changes
   useEffect(() => {
@@ -78,6 +81,7 @@ export const PuzzleRenderer: React.FC<PuzzleRendererProps> = ({
       if (o.variant) initVar[o.id] = o.variant;
       if (o.hidden) initHid[o.id] = true;
     });
+    latestPositionsRef.current = initPos;
     setPositions(initPos);
     setVariants(initVar);
     setHiddenIds(initHid);
@@ -106,9 +110,9 @@ export const PuzzleRenderer: React.FC<PuzzleRendererProps> = ({
   useEffect(() => {
     if (externalTrigger > 0 && !solvedLock) {
       setSolvedLock(true);
-      onSolve();
+      onSolveRef.current();
     }
-  }, [externalTrigger]);
+  }, [externalTrigger, solvedLock]);
 
   const triggerMistake = (id?: string, msg?: string) => {
     if (id) {
@@ -165,7 +169,8 @@ export const PuzzleRenderer: React.FC<PuzzleRendererProps> = ({
           setTimeout(() => triggerSolve(), 350);
         }
       } else if (mode === 'wake_owl' && dragId === 'sun') {
-        const d = distPct(curPositions['sun'], { x: puzzle.objects[0].x, y: puzzle.objects[0].y });
+        const sunInit = puzzle.objects.find((o) => o.id === 'sun') ?? puzzle.objects[0];
+        const d = distPct(curPositions['sun'], { x: sunInit.x, y: sunInit.y });
         if (d > 24 || curPositions['sun'].x < 14 || curPositions['sun'].x > 86 || curPositions['sun'].y > 82) {
           setVariants((v) => ({ ...v, owl: 'awake' }));
           setHiddenIds((h) => ({ ...h, sun: true }));
@@ -348,7 +353,8 @@ export const PuzzleRenderer: React.FC<PuzzleRendererProps> = ({
     }
     const nx = Math.max(8, Math.min(92, dragRef.current.origX + dxPct));
     const ny = Math.max(10, Math.min(90, dragRef.current.origY + dyPct));
-    const nextPositions = { ...positions, [obj.id]: { x: nx, y: ny } };
+    const nextPositions = { ...latestPositionsRef.current, [obj.id]: { x: nx, y: ny } };
+    latestPositionsRef.current = nextPositions;
     setPositions(nextPositions);
 
     if (puzzle.config.multiStepMode === 'light_all_candles' && obj.id === 'fire') {
@@ -369,7 +375,7 @@ export const PuzzleRenderer: React.FC<PuzzleRendererProps> = ({
       handleObjectTap(obj);
       return;
     }
-    checkDragOutcome(obj.id, positions);
+    checkDragOutcome(obj.id, latestPositionsRef.current);
   };
 
   // Render optional visual diagrams (pyramids, nested triangles, cube stack, scale, parking, clocks)

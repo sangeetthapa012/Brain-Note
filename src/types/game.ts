@@ -330,3 +330,10 @@ export interface AppRatingRecord {
   comment: string;
   createdAtMs: number;
 }
+
+export interface RefreshGrantsResult {
+  anyGrant: boolean;
+  vipApproved: boolean;
+  adsRemovedApproved: boolean;
+  newlyAddedBulbs: number;
+}

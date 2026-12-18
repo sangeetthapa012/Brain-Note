@@ -6,6 +6,7 @@ class SoundEngine {
   private soundEnabled = true;
   private musicEnabled = false;
   private vibrationEnabled = true;
+  private adMuted = false;
   private noteStep = 0;
 
   private getCtx(): AudioContext | null {
@@ -35,8 +36,17 @@ class SoundEngine {
     }
   }
 
+  public setAdMuted(muted: boolean) {
+    this.adMuted = muted;
+    if (muted) {
+      this.stopMusic();
+    } else if (this.musicEnabled) {
+      this.startMusic();
+    }
+  }
+
   public vibrate(pattern: number | number[] = 18) {
-    if (!this.vibrationEnabled) return;
+    if (!this.vibrationEnabled || this.adMuted) return;
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
       try {
         navigator.vibrate(pattern);
@@ -47,7 +57,7 @@ class SoundEngine {
   }
 
   public playTap() {
-    if (!this.soundEnabled) return;
+    if (!this.soundEnabled || this.adMuted) return;
     const ctx = this.getCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -65,7 +75,7 @@ class SoundEngine {
   }
 
   public playPop() {
-    if (!this.soundEnabled) return;
+    if (!this.soundEnabled || this.adMuted) return;
     const ctx = this.getCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -84,7 +94,7 @@ class SoundEngine {
 
   public playSuccess() {
     this.vibrate([25, 40, 45]);
-    if (!this.soundEnabled) return;
+    if (!this.soundEnabled || this.adMuted) return;
     const ctx = this.getCtx();
     if (!ctx) return;
     const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
@@ -105,7 +115,7 @@ class SoundEngine {
 
   public playError() {
     this.vibrate([35, 30, 35]);
-    if (!this.soundEnabled) return;
+    if (!this.soundEnabled || this.adMuted) return;
     const ctx = this.getCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -123,7 +133,7 @@ class SoundEngine {
   }
 
   public playCoin() {
-    if (!this.soundEnabled) return;
+    if (!this.soundEnabled || this.adMuted) return;
     const ctx = this.getCtx();
     if (!ctx) return;
     [880, 1318.5].forEach((freq, i) => {
@@ -142,10 +152,10 @@ class SoundEngine {
   }
 
   private startMusic() {
-    if (this.musicInterval !== null || typeof window === 'undefined') return;
+    if (this.adMuted || this.musicInterval !== null || typeof window === 'undefined') return;
     const melody = [392, 440, 493.88, 587.33, 523.25, 493.88, 440, 329.63];
     this.musicInterval = window.setInterval(() => {
-      if (!this.musicEnabled) return;
+      if (!this.musicEnabled || this.adMuted) return;
       const ctx = this.getCtx();
       if (!ctx || ctx.state !== 'running') return;
       const freq = melody[this.noteStep % melody.length];
