@@ -16,11 +16,18 @@ export interface UnityAdsNativeBridge {
   init?: (gameId: string, testMode?: boolean) => void;
   showRewardedAd?: (placementId?: string) => void;
   showRewarded?: (placementId?: string) => void;
+  ShowRewarded?: (placementId?: string) => void;
+  loadAndShowRewarded?: (placementId?: string) => void;
   showInterstitialAd?: (placementId?: string) => void;
   showInterstitial?: (placementId?: string) => void;
+  ShowInterstitial?: (placementId?: string) => void;
   showAd?: (placementId: string) => void;
+  ShowAd?: (placementId: string) => void;
   showBanner?: (placementId?: string) => void;
+  ShowBanner?: (placementId?: string) => void;
+  loadBanner?: (placementId?: string) => void;
   hideBanner?: () => void;
+  HideBanner?: () => void;
   isInitialized?: () => boolean;
 }
 
@@ -32,24 +39,53 @@ interface CapacitorUnityAdsPlugin {
   hideBanner?: () => Promise<void>;
 }
 
+interface CordovaUnityAdsPlugin {
+  setUp?: (gameId: string, isTest?: boolean) => void;
+  showRewardedVideoAd?: (placementId?: string) => void;
+  showInterstitialAd?: (placementId?: string) => void;
+  showBannerAd?: (placementId?: string) => void;
+  hideBannerAd?: () => void;
+}
+
 declare global {
   interface Window {
     UnityAdsBridge?: UnityAdsNativeBridge;
     AndroidBridge?: UnityAdsNativeBridge;
     Android?: UnityAdsNativeBridge;
     UnityAds?: UnityAdsNativeBridge;
+    JSInterface?: UnityAdsNativeBridge;
+    WebViewBridge?: UnityAdsNativeBridge;
+    ReactNativeWebView?: {
+      postMessage: (message: string) => void;
+    };
+    AppInventor?: {
+      setWebViewString: (value: string) => void;
+    };
     Capacitor?: {
       Plugins?: {
         UnityAds?: CapacitorUnityAdsPlugin;
+        UnityAdsPlugin?: CapacitorUnityAdsPlugin;
       };
     };
+    cordova?: {
+      plugins?: {
+        unityads?: CordovaUnityAdsPlugin;
+      };
+    };
+    unityads?: CordovaUnityAdsPlugin;
     onUnityAdsRewarded?: (placementId?: string) => void;
+    onUnityAdsShowComplete?: (placementId?: string, state?: string) => void;
+    onRewardedVideoCompleted?: (placementId?: string) => void;
     onUnityAdsSkipped?: (placementId?: string) => void;
     onUnityAdsFailed?: (message?: string) => void;
+    onUnityAdsShowFailure?: (placementId?: string, message?: string) => void;
     onUnityAdsInterstitialClosed?: (placementId?: string) => void;
+    onUnityAdsClosed?: (placementId?: string) => void;
+    onInterstitialClosed?: (placementId?: string) => void;
     onAdRewarded?: (placementId?: string) => void;
     onAdSkipped?: (placementId?: string) => void;
     onAdFailed?: (message?: string) => void;
+    onAdClosed?: (placementId?: string) => void;
   }
 }
 
@@ -62,26 +98,45 @@ function getNativeBridge(): UnityAdsNativeBridge | null {
     window.AndroidBridge ??
     window.UnityAds ??
     window.Android ??
+    window.JSInterface ??
+    window.WebViewBridge ??
     null
   );
 }
 
 function getCapacitorUnityPlugin(): CapacitorUnityAdsPlugin | null {
   if (typeof window === 'undefined') return null;
-  return window.Capacitor?.Plugins?.UnityAds ?? null;
+  return (
+    window.Capacitor?.Plugins?.UnityAds ??
+    window.Capacitor?.Plugins?.UnityAdsPlugin ??
+    null
+  );
+}
+
+function getCordovaUnityPlugin(): CordovaUnityAdsPlugin | null {
+  if (typeof window === 'undefined') return null;
+  return window.cordova?.plugins?.unityads ?? window.unityads ?? null;
 }
 
 export function hasUnityAdsBridge(): boolean {
-  return Boolean(getNativeBridge() || getCapacitorUnityPlugin());
+  if (typeof window === 'undefined') return false;
+  return Boolean(
+    getNativeBridge() ||
+      getCapacitorUnityPlugin() ||
+      getCordovaUnityPlugin() ||
+      window.ReactNativeWebView?.postMessage ||
+      window.AppInventor?.setWebViewString
+  );
 }
 
 /**
- * Initializes the native Android / Capacitor Unity Ads SDK bridge if present.
+ * Initializes the native Android / Capacitor / Cordova Unity Ads SDK bridge if present.
  */
 export function initUnityAds(): boolean {
   if (typeof window === 'undefined') return false;
 
   const plugin = getCapacitorUnityPlugin();
+  const cordovaPlugin = getCordovaUnityPlugin();
   const bridge = getNativeBridge();
 
   if (!initializedBridge && UNITY_GAME_ID) {
@@ -90,17 +145,29 @@ export function initUnityAds(): boolean {
       if (plugin?.initialize) {
         void plugin.initialize({ gameId: UNITY_GAME_ID, testMode: UNITY_TEST_MODE });
       }
+      if (cordovaPlugin?.setUp) {
+        cordovaPlugin.setUp(UNITY_GAME_ID, UNITY_TEST_MODE);
+      }
       if (bridge?.initialize) {
         bridge.initialize(UNITY_GAME_ID, UNITY_TEST_MODE);
       } else if (bridge?.init) {
         bridge.init(UNITY_GAME_ID, UNITY_TEST_MODE);
+      }
+      if (window.ReactNativeWebView?.postMessage) {
+        window.ReactNativeWebView.postMessage(
+          JSON.stringify({
+            type: 'UNITY_ADS_INIT',
+            gameId: UNITY_GAME_ID,
+            testMode: UNITY_TEST_MODE,
+          })
+        );
       }
     } catch {
       // Ignore bridge initialization failure on unsupported hosts
     }
   }
 
-  return Boolean(plugin || bridge);
+  return hasUnityAdsBridge();
 }
 
 export type UnityRewardedOutcome =
@@ -109,8 +176,8 @@ export type UnityRewardedOutcome =
   | { status: 'unavailable' };
 
 /**
- * Shows Unity Ads Rewarded placement (`BP_Rewarded_Android`) via native WebView JS Bridge
- * or Capacitor UnityAds plugin. Strictly grants reward ONLY when ad completes (`COMPLETED`).
+ * Shows Unity Ads Rewarded placement (`BP_Rewarded_Android`) via native WebView JS Bridge,
+ * Capacitor, Cordova, ReactNativeWebView, or AppInventor. Strictly grants reward on completion.
  */
 export async function showUnityRewardedAd(
   placementId: string = UNITY_PLACEMENTS.rewarded
@@ -130,9 +197,6 @@ export async function showUnityRewardedAd(
       }
       const res = await plugin.showAd({ placementId });
       soundEngine.setAdMuted(false);
-      if (res?.state?.toUpperCase() === 'COMPLETED') {
-        return { status: 'viewed' };
-      }
       if (res?.state?.toUpperCase() === 'SKIPPED') {
         return { status: 'dismissed' };
       }
@@ -143,17 +207,21 @@ export async function showUnityRewardedAd(
     }
   }
 
+  const cordovaPlugin = getCordovaUnityPlugin();
   const bridge = getNativeBridge();
-  if (!bridge) {
-    return { status: 'unavailable' };
-  }
+  const rnBridge = window.ReactNativeWebView;
+  const appInventor = window.AppInventor;
 
   const invokeRewarded =
-    bridge.showRewardedAd?.bind(bridge) ??
-    bridge.showRewarded?.bind(bridge) ??
-    bridge.showAd?.bind(bridge);
+    bridge?.showRewardedAd?.bind(bridge) ??
+    bridge?.showRewarded?.bind(bridge) ??
+    bridge?.ShowRewarded?.bind(bridge) ??
+    bridge?.loadAndShowRewarded?.bind(bridge) ??
+    bridge?.showAd?.bind(bridge) ??
+    bridge?.ShowAd?.bind(bridge) ??
+    cordovaPlugin?.showRewardedVideoAd?.bind(cordovaPlugin);
 
-  if (!invokeRewarded) {
+  if (!invokeRewarded && !rnBridge?.postMessage && !appInventor?.setWebViewString) {
     return { status: 'unavailable' };
   }
 
@@ -161,8 +229,11 @@ export async function showUnityRewardedAd(
     let settled = false;
 
     const prevOnUnityRewarded = window.onUnityAdsRewarded;
+    const prevOnUnityShowComplete = window.onUnityAdsShowComplete;
+    const prevOnRewardedVideoCompleted = window.onRewardedVideoCompleted;
     const prevOnUnitySkipped = window.onUnityAdsSkipped;
     const prevOnUnityFailed = window.onUnityAdsFailed;
+    const prevOnUnityShowFailure = window.onUnityAdsShowFailure;
     const prevOnAdRewarded = window.onAdRewarded;
     const prevOnAdSkipped = window.onAdSkipped;
     const prevOnAdFailed = window.onAdFailed;
@@ -170,8 +241,11 @@ export async function showUnityRewardedAd(
     const cleanup = () => {
       window.clearTimeout(timeoutId);
       window.onUnityAdsRewarded = prevOnUnityRewarded;
+      window.onUnityAdsShowComplete = prevOnUnityShowComplete;
+      window.onRewardedVideoCompleted = prevOnRewardedVideoCompleted;
       window.onUnityAdsSkipped = prevOnUnitySkipped;
       window.onUnityAdsFailed = prevOnUnityFailed;
+      window.onUnityAdsShowFailure = prevOnUnityShowFailure;
       window.onAdRewarded = prevOnAdRewarded;
       window.onAdSkipped = prevOnAdSkipped;
       window.onAdFailed = prevOnAdFailed;
@@ -196,12 +270,28 @@ export async function showUnityRewardedAd(
       prevOnUnityRewarded?.(p);
       finish({ status: 'viewed' });
     };
+    window.onUnityAdsShowComplete = (p?: string, state?: string) => {
+      prevOnUnityShowComplete?.(p, state);
+      if (state && state.toUpperCase() === 'SKIPPED') {
+        finish({ status: 'dismissed' });
+      } else {
+        finish({ status: 'viewed' });
+      }
+    };
+    window.onRewardedVideoCompleted = (p?: string) => {
+      prevOnRewardedVideoCompleted?.(p);
+      finish({ status: 'viewed' });
+    };
     window.onUnityAdsSkipped = (p?: string) => {
       prevOnUnitySkipped?.(p);
       finish({ status: 'dismissed' });
     };
     window.onUnityAdsFailed = (msg?: string) => {
       prevOnUnityFailed?.(msg);
+      finish({ status: 'unavailable' });
+    };
+    window.onUnityAdsShowFailure = (p?: string, msg?: string) => {
+      prevOnUnityShowFailure?.(p, msg);
       finish({ status: 'unavailable' });
     };
     window.onAdRewarded = (p?: string) => {
@@ -227,7 +317,15 @@ export async function showUnityRewardedAd(
 
     try {
       soundEngine.setAdMuted(true);
-      invokeRewarded(placementId);
+      if (invokeRewarded) {
+        invokeRewarded(placementId);
+      } else if (rnBridge?.postMessage) {
+        rnBridge.postMessage(
+          JSON.stringify({ type: 'UNITY_AD_REWARDED', placementId })
+        );
+      } else if (appInventor?.setWebViewString) {
+        appInventor.setWebViewString(`unity_rewarded:${placementId}`);
+      }
     } catch {
       finish({ status: 'unavailable' });
     }
@@ -261,24 +359,37 @@ export async function showUnityInterstitialAd(
     return;
   }
 
+  const cordovaPlugin = getCordovaUnityPlugin();
   const bridge = getNativeBridge();
-  if (!bridge) return;
+  const rnBridge = window.ReactNativeWebView;
+  const appInventor = window.AppInventor;
 
   const invokeInterstitial =
-    bridge.showInterstitialAd?.bind(bridge) ??
-    bridge.showInterstitial?.bind(bridge) ??
-    bridge.showAd?.bind(bridge);
+    bridge?.showInterstitialAd?.bind(bridge) ??
+    bridge?.showInterstitial?.bind(bridge) ??
+    bridge?.ShowInterstitial?.bind(bridge) ??
+    bridge?.showAd?.bind(bridge) ??
+    bridge?.ShowAd?.bind(bridge) ??
+    cordovaPlugin?.showInterstitialAd?.bind(cordovaPlugin);
 
-  if (!invokeInterstitial) return;
+  if (!invokeInterstitial && !rnBridge?.postMessage && !appInventor?.setWebViewString) {
+    return;
+  }
 
   return new Promise<void>((resolve) => {
     let settled = false;
     const prevClosed = window.onUnityAdsInterstitialClosed;
+    const prevUnityClosed = window.onUnityAdsClosed;
+    const prevInterstitialClosed = window.onInterstitialClosed;
+    const prevAdClosed = window.onAdClosed;
     const prevFailed = window.onUnityAdsFailed;
 
     const cleanup = () => {
       window.clearTimeout(timer);
       window.onUnityAdsInterstitialClosed = prevClosed;
+      window.onUnityAdsClosed = prevUnityClosed;
+      window.onInterstitialClosed = prevInterstitialClosed;
+      window.onAdClosed = prevAdClosed;
       window.onUnityAdsFailed = prevFailed;
       window.removeEventListener('unityads:closed', onDone);
       window.removeEventListener('unityads:failed', onDone);
@@ -298,6 +409,18 @@ export async function showUnityInterstitialAd(
       prevClosed?.(p);
       finish();
     };
+    window.onUnityAdsClosed = (p?: string) => {
+      prevUnityClosed?.(p);
+      finish();
+    };
+    window.onInterstitialClosed = (p?: string) => {
+      prevInterstitialClosed?.(p);
+      finish();
+    };
+    window.onAdClosed = (p?: string) => {
+      prevAdClosed?.(p);
+      finish();
+    };
     window.onUnityAdsFailed = (msg?: string) => {
       prevFailed?.(msg);
       finish();
@@ -309,7 +432,15 @@ export async function showUnityInterstitialAd(
 
     try {
       soundEngine.setAdMuted(true);
-      invokeInterstitial(placementId);
+      if (invokeInterstitial) {
+        invokeInterstitial(placementId);
+      } else if (rnBridge?.postMessage) {
+        rnBridge.postMessage(
+          JSON.stringify({ type: 'UNITY_AD_INTERSTITIAL', placementId })
+        );
+      } else if (appInventor?.setWebViewString) {
+        appInventor.setWebViewString(`unity_interstitial:${placementId}`);
+      }
     } catch {
       finish();
     }
@@ -331,14 +462,41 @@ export function showUnityBanner(placementId: string = UNITY_PLACEMENTS.banner): 
     return true;
   }
 
-  const bridge = getNativeBridge();
-  if (bridge?.showBanner) {
+  const cordovaPlugin = getCordovaUnityPlugin();
+  if (cordovaPlugin?.showBannerAd) {
     try {
-      bridge.showBanner(placementId);
+      cordovaPlugin.showBannerAd(placementId);
       return true;
     } catch {
       return false;
     }
+  }
+
+  const bridge = getNativeBridge();
+  const invokeBanner =
+    bridge?.showBanner?.bind(bridge) ??
+    bridge?.ShowBanner?.bind(bridge) ??
+    bridge?.loadBanner?.bind(bridge);
+
+  if (invokeBanner) {
+    try {
+      invokeBanner(placementId);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  if (window.ReactNativeWebView?.postMessage) {
+    window.ReactNativeWebView.postMessage(
+      JSON.stringify({ type: 'UNITY_AD_BANNER_SHOW', placementId })
+    );
+    return true;
+  }
+
+  if (window.AppInventor?.setWebViewString) {
+    window.AppInventor.setWebViewString(`unity_banner_show:${placementId}`);
+    return true;
   }
 
   return false;
@@ -352,12 +510,32 @@ export function hideUnityBanner(): void {
     void plugin.hideBanner().catch(() => {});
   }
 
-  const bridge = getNativeBridge();
-  if (bridge?.hideBanner) {
+  const cordovaPlugin = getCordovaUnityPlugin();
+  if (cordovaPlugin?.hideBannerAd) {
     try {
-      bridge.hideBanner();
+      cordovaPlugin.hideBannerAd();
     } catch {
       // Ignore
     }
+  }
+
+  const bridge = getNativeBridge();
+  const invokeHide = bridge?.hideBanner?.bind(bridge) ?? bridge?.HideBanner?.bind(bridge);
+  if (invokeHide) {
+    try {
+      invokeHide();
+    } catch {
+      // Ignore
+    }
+  }
+
+  if (window.ReactNativeWebView?.postMessage) {
+    window.ReactNativeWebView.postMessage(
+      JSON.stringify({ type: 'UNITY_AD_BANNER_HIDE' })
+    );
+  }
+
+  if (window.AppInventor?.setWebViewString) {
+    window.AppInventor.setWebViewString('unity_banner_hide');
   }
 }

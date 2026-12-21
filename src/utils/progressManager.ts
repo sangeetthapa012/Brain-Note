@@ -145,7 +145,7 @@ export function createInitialProgress(): GameProgress {
     },
     settings: {
       soundEnabled: true,
-      musicEnabled: false,
+      musicEnabled: true,
       vibrationEnabled: true,
       language: 'en',
     },

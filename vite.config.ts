@@ -93,6 +93,21 @@ export default defineConfig(() => {
                 },
               },
             },
+            {
+              urlPattern: /\/assets\/aistudio\/.*\.mp3$/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'game-music-cache',
+                rangeRequests: true,
+                expiration: {
+                  maxEntries: 4,
+                  maxAgeSeconds: 60 * 60 * 24 * 365,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
           ],
         },
         devOptions: {

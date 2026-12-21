@@ -4,7 +4,6 @@ import { GameProgress, PuzzleDefinition } from '../types/game';
 import { PuzzleRenderer } from './PuzzleRenderer';
 import { BottomControlPanel } from './BottomControlPanel';
 import { ConfettiBurst } from './ConfettiBurst';
-import { UnityAdBanner } from './UnityAdBanner';
 import { t } from '../utils/i18n';
 import { soundEngine } from '../utils/sound';
 import { getDailyAvailability } from '../utils/progressManager';
@@ -340,11 +339,6 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         onDaily={onOpenDaily}
         onVideoReward={onOpenVideoReward}
         onSkip={onOpenSkip}
-      />
-
-      {/* Unity Ads Banner (hidden when VIP or Ads Removed) */}
-      <UnityAdBanner
-        adsDisabled={Boolean(progress.shop?.adsRemoved || progress.shop?.isVip)}
       />
     </div>
   );

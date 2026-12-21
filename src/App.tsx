@@ -55,6 +55,7 @@ import { RewardScreen } from './components/RewardScreen';
 import { ShopScreen } from './components/ShopScreen';
 import { RateScreen } from './components/RateScreen';
 import { SplashLoadingSequence } from './components/SplashLoadingSequence';
+import { UnityAdBanner } from './components/UnityAdBanner';
 import { HintModal } from './components/modals/HintModal';
 import { SkipModal } from './components/modals/SkipModal';
 import { VideoRewardModal } from './components/modals/VideoRewardModal';
@@ -402,7 +403,7 @@ export default function App() {
       return;
     }
     setScreen('GAME');
-    if (!adsDisabled && activePuzzle.level >= 2 && activePuzzle.level % 2 === 0) {
+    if (!adsDisabled && activePuzzle.level >= 2) {
       void showUnityInterstitialAd(UNITY_PLACEMENTS.interstitial);
     }
   };
@@ -813,6 +814,14 @@ export default function App() {
           onClose={() => setModal('none')}
         />
       )}
+
+      <UnityAdBanner
+        adsDisabled={
+          !splashDone ||
+          modal === 'video' ||
+          Boolean(progress.shop?.adsRemoved || progress.shop?.isVip)
+        }
+      />
       </NotebookFrame>
     </>
   );
