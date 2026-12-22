@@ -175,7 +175,7 @@ export function cloudDocToGameProgress(data: Partial<CloudUserProgressDoc>): Gam
     },
     settings: {
       soundEnabled: data.soundEnabled ?? true,
-      musicEnabled: data.musicEnabled ?? false,
+      musicEnabled: data.musicEnabled ?? true,
       vibrationEnabled: data.vibrationEnabled ?? true,
       language,
     },

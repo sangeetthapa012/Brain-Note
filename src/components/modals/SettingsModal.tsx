@@ -1,14 +1,17 @@
 import React, { useState } from 'react';
-import { Volume2, VolumeX, Music, Smartphone, Globe, RotateCcw, Shield, Info } from 'lucide-react';
+import { Volume2, VolumeX, Music, Smartphone, Globe, RotateCcw, Shield, Info, Palette } from 'lucide-react';
 import { ModalShell } from './ModalShell';
-import { GameSettings, LanguageCode } from '../../types/game';
+import { GameSettings, LanguageCode, PaperTheme } from '../../types/game';
 import { t } from '../../utils/i18n';
 import { soundEngine } from '../../utils/sound';
+import { PAPER_THEMES } from '../../utils/retentionManager';
 import { PWAInstallButton } from '../PWAInstallButton';
 
 interface SettingsModalProps {
   settings: GameSettings;
+  paperTheme: PaperTheme;
   onUpdateSettings: (next: GameSettings) => void;
+  onChangePaperTheme: (theme: PaperTheme) => void;
   onResetProgress: () => void;
   onClose: () => void;
 }
@@ -22,7 +25,9 @@ const LANGS: { code: LanguageCode; label: string }[] = [
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   settings,
+  paperTheme,
   onUpdateSettings,
+  onChangePaperTheme,
   onResetProgress,
   onClose,
 }) => {
@@ -96,6 +101,41 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             {settings.vibrationEnabled ? 'ON' : 'OFF'}
           </span>
         </button>
+
+        {/* Notebook Paper Theme */}
+        <div className="p-3 rounded-2xl bg-[#F8FAFC] border-[2.5px] border-[#1E1B18]">
+          <div className="flex items-center gap-2 font-display font-bold text-sm mb-2">
+            <Palette className="w-4 h-4" />
+            <span>Notebook Paper</span>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {PAPER_THEMES.map((theme) => {
+              const active = paperTheme === theme.id;
+              return (
+                <button
+                  key={theme.id}
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playPop();
+                    onChangePaperTheme(theme.id);
+                  }}
+                  style={{
+                    backgroundColor: theme.swatchBg,
+                    color: theme.swatchInk,
+                    backgroundImage: `linear-gradient(to bottom, transparent 14px, ${theme.swatchLine} 15px, transparent 16px)`,
+                  }}
+                  className={`py-2 px-2.5 rounded-xl border-[2.5px] font-display font-bold text-xs transition-transform active:translate-y-0.5 ${
+                    active
+                      ? 'border-[#FB923C] ring-2 ring-[#FB923C] shadow-[0_2px_0_#1E1B18]'
+                      : 'border-[#1E1B18]'
+                  }`}
+                >
+                  {active ? `✓ ${theme.label}` : theme.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
         {/* Language */}
         <div className="p-3 rounded-2xl bg-[#F8FAFC] border-[2.5px] border-[#1E1B18]">

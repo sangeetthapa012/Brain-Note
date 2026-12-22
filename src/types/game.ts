@@ -2,6 +2,35 @@ export type ScreenType = 'HOME' | 'LEVELS' | 'DAILY' | 'GAME' | 'REWARD' | 'SHOP
 
 export type LanguageCode = 'en' | 'es' | 'fr' | 'de';
 
+export type PaperTheme = 'cream' | 'grid' | 'blueprint' | 'night';
+
+export interface SolveMeta {
+  mistakes: number;
+  usedHint: boolean;
+  usedReveal: boolean;
+  durationMs: number;
+}
+
+export interface RetentionData {
+  paperTheme: PaperTheme;
+  currentStreak: number;
+  bestStreak: number;
+  /** YYYY-MM-DD local calendar day of last streak-qualifying solve */
+  lastStreakDay: string | null;
+  starsByLevel: Record<number, number>;
+  bestTimeMsByLevel: Record<number, number>;
+  firstTryLevels: number[];
+  totalAttempts: number;
+  totalMistakes: number;
+  totalHintsUsed: number;
+  totalSolves: number;
+  firstTrySolves: number;
+  fastestSolveMs: number | null;
+  dailySolvesCount: number;
+  themesTried: PaperTheme[];
+  claimedBadges: string[];
+}
+
 export type PuzzleCategory =
   | 'Logic'
   | 'Observation'
@@ -143,7 +172,57 @@ export type ArtKind =
   | 'bell'
   | 'guitar'
   | 'football'
-  | 'basketball';
+  | 'basketball'
+  | 'pillow'
+  | 'alarm_clock'
+  | 'fireplace'
+  | 'log'
+  | 'match'
+  | 'stool'
+  | 'gate'
+  | 'tap'
+  | 'curtain'
+  | 'bush'
+  | 'bridge_plank'
+  | 'diary'
+  | 'photo'
+  | 'bag'
+  | 'lid'
+  | 'fishing_line'
+  | 'oxygen_tank'
+  | 'robot'
+  | 'phone'
+  | 'cable'
+  | 'ring'
+  | 'penguin'
+  | 'tv'
+  | 'giant'
+  | 'spaceship'
+  | 'train'
+  | 'brake_lever'
+  | 'vase_piece'
+  | 'rake'
+  | 'suitcase'
+  | 'passport'
+  | 'bookshelf'
+  | 'shelter'
+  | 'jewellery_box'
+  | 'footprint'
+  | 'boy'
+  | 'girl'
+  | 'chef'
+  | 'puzzle_piece'
+  | 'picture_frame'
+  | 'weight'
+  | 'map_scroll'
+  | 'painting'
+  | 'safe_box'
+  | 'plank_gap'
+  | 'river'
+  | 'bowl_water'
+  | 'icing_clue'
+  | 'duck_toy'
+  | 'buoy';
 
 export interface PuzzleObject {
   id: string;

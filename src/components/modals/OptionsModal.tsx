@@ -1,5 +1,5 @@
 import React from 'react';
-import { Grid, Star, Lightbulb, BookmarkCheck, Calendar, ShieldCheck } from 'lucide-react';
+import { Grid, Star, Lightbulb, BookmarkCheck, Calendar, ShieldCheck, Award } from 'lucide-react';
 import { ModalShell } from './ModalShell';
 import { GameProgress } from '../../types/game';
 import { t } from '../../utils/i18n';
@@ -13,6 +13,7 @@ interface OptionsModalProps {
   onOpenRate: () => void;
   onOpenCurrency: () => void;
   onOpenProgress: () => void;
+  onOpenBadges: () => void;
   onOpenAdmin: () => void;
   onClose: () => void;
 }
@@ -25,6 +26,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
   onOpenRate,
   onOpenCurrency,
   onOpenProgress,
+  onOpenBadges,
   onOpenAdmin,
   onClose,
 }) => {
@@ -78,12 +80,25 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
           onClick={() => {
             soundEngine.playTap();
             onClose();
+            onOpenBadges();
+          }}
+          className="sketch-btn w-full px-4 py-3 rounded-2xl bg-[#FDE68A] flex items-center gap-3 font-display font-bold text-base"
+        >
+          <Award className="w-5 h-5" />
+          <span>Badges &amp; Personal Stats</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            soundEngine.playTap();
+            onClose();
             onOpenProgress();
           }}
           className="sketch-btn w-full px-4 py-3 rounded-2xl bg-[#FED7AA] flex items-center gap-3 font-display font-bold text-base"
         >
           <BookmarkCheck className="w-5 h-5" />
-          <span>Save & Progress Summary</span>
+          <span>Save &amp; Progress Summary</span>
         </button>
 
         <button

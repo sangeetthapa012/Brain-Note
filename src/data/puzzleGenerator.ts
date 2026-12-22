@@ -120,7 +120,7 @@ export function generatePuzzleForSeed(
   const tierNum =
     difficulty === 'Easy' ? 1 : difficulty === 'Medium' ? 2 : difficulty === 'Tricky' ? 3 : difficulty === 'Hard' ? 4 : 5;
 
-  const templateIndex = (level + Math.floor(rng() * 100)) % 10;
+  const templateIndex = (level + Math.floor(rng() * 100)) % 14;
 
   const categories: PuzzleCategory[] = [
     'Logic',
@@ -738,57 +738,248 @@ export function generatePuzzleForSeed(
   }
 
   // 9: Balance Scale Logic (single ratio in Tier 2, two-step chained ratio in Tier 3-5!)
-  if (tierNum <= 2) {
-    const mult = 3 + Math.floor(rng() * 5);
-    const perUnit = 4 + Math.floor(rng() * 5);
-    const total = mult * perUnit;
+  if (templateIndex === 9) {
+    if (tierNum <= 2) {
+      const mult = 3 + Math.floor(rng() * 5);
+      const perUnit = 4 + Math.floor(rng() * 5);
+      const total = mult * perUnit;
+      return {
+        id: `${idPrefix}_${level}`,
+        level,
+        category: 'Math',
+        difficulty,
+        question: `On this scale, 1 Melon = ${perUnit} Apples. How many apples balance ${mult} Melons?`,
+        interactionType: 'number_entry',
+        objects: [],
+        hint: `Multiply ${perUnit} × ${mult}!`,
+        answerExplanation: `${mult} × ${perUnit} = ${total} apples.`,
+        successResponse: `${total} apples! Perfectly balanced.`,
+        failureResponse: `Multiply ${perUnit} by ${mult}!`,
+        rewardAmount,
+        config: {
+          correctNumber: total,
+          diagram: 'balance_scale',
+          diagramData: { left: '1 Melon', right: `${perUnit} Apples` },
+        },
+      };
+    }
+
+    // Chained 2-step ratio: 2 Melons = 2*A Apples; 1 Apple = C Cherries; how many Cherries = M Melons?
+    const applesPerMelon = 2 + Math.floor(rng() * 4);
+    const cherriesPerApple = 2 + Math.floor(rng() * 4);
+    const melonsAsked = 2 + Math.floor(rng() * 3);
+    const totalCherries = melonsAsked * applesPerMelon * cherriesPerApple;
+
     return {
       id: `${idPrefix}_${level}`,
       level,
       category: 'Math',
       difficulty,
-      question: `On this scale, 1 Melon = ${perUnit} Apples. How many apples balance ${mult} Melons?`,
+      question: `2 Melons = ${2 * applesPerMelon} Apples, and 1 Apple = ${cherriesPerApple} Cherries. How many Cherries equal ${melonsAsked} Melons?`,
       interactionType: 'number_entry',
       objects: [],
-      hint: `Multiply ${perUnit} × ${mult}!`,
-      answerExplanation: `${mult} × ${perUnit} = ${total} apples.`,
-      successResponse: `${total} apples! Perfectly balanced.`,
-      failureResponse: `Multiply ${perUnit} by ${mult}!`,
+      hint: `First find 1 Melon = ${applesPerMelon} Apples. Multiply ${melonsAsked} × ${applesPerMelon} × ${cherriesPerApple}!`,
+      answerExplanation: `${melonsAsked} Melons = ${melonsAsked * applesPerMelon} Apples = ${totalCherries} Cherries!`,
+      successResponse: `${totalCherries} cherries! Multi-step ratio solved.`,
+      failureResponse: 'Convert Melons → Apples first, then Apples → Cherries!',
       rewardAmount,
       config: {
-        correctNumber: total,
+        correctNumber: totalCherries,
         diagram: 'balance_scale',
-        diagramData: { left: '1 Melon', right: `${perUnit} Apples` },
+        diagramData: {
+          left: `2 Melons = ${2 * applesPerMelon} Apples`,
+          right: `1 Apple = ${cherriesPerApple} Cherries`,
+        },
       },
     };
   }
 
-  // Chained 2-step ratio: 2 Melons = 2*A Apples; 1 Apple = C Cherries; how many Cherries = M Melons?
-  const applesPerMelon = 2 + Math.floor(rng() * 4);
-  const cherriesPerApple = 2 + Math.floor(rng() * 4);
-  const melonsAsked = 2 + Math.floor(rng() * 3);
-  const totalCherries = melonsAsked * applesPerMelon * cherriesPerApple;
+  // 10: Missing Operator Puzzle (+, −, ×, ÷)
+  if (templateIndex === 10) {
+    const opType = Math.floor(rng() * 4);
+    let a = 6;
+    let b = 3;
+    let result = 9;
+    let sym = '+';
+    if (opType === 0) {
+      a = 5 + Math.floor(rng() * 14);
+      b = 3 + Math.floor(rng() * 12);
+      result = a + b;
+      sym = '+';
+    } else if (opType === 1) {
+      b = 3 + Math.floor(rng() * 10);
+      result = 4 + Math.floor(rng() * 12);
+      a = b + result;
+      sym = '−';
+    } else if (opType === 2) {
+      a = 3 + Math.floor(rng() * 8);
+      b = 2 + Math.floor(rng() * 8);
+      result = a * b;
+      sym = '×';
+    } else {
+      b = 2 + Math.floor(rng() * 7);
+      result = 2 + Math.floor(rng() * 9);
+      a = b * result;
+      sym = '÷';
+    }
 
+    const allOps = [
+      { id: 'op_add', sym: '+' },
+      { id: 'op_sub', sym: '−' },
+      { id: 'op_mul', sym: '×' },
+      { id: 'op_div', sym: '÷' },
+    ];
+    const options = allOps
+      .map((o) => ({
+        id: o.id,
+        label: `${a} ${o.sym} ${b} = ${result}`,
+        isCorrect: o.sym === sym,
+      }))
+      .sort(() => rng() - 0.5);
+
+    return {
+      id: `${idPrefix}_${level}`,
+      level,
+      category: 'Math',
+      difficulty,
+      question: `Which symbol completes: ${a}  ?  ${b} = ${result}`,
+      interactionType: 'matchstick_equation',
+      objects: [],
+      hint: `Test +, −, ×, and ÷ between ${a} and ${b}!`,
+      answerExplanation: `${a} ${sym} ${b} = ${result}.`,
+      successResponse: `Symbol "${sym}" locked in!`,
+      failureResponse: 'Check each operation carefully!',
+      rewardAmount,
+      config: {
+        equationDisplay: `${a} ? ${b} = ${result}`,
+        equationOptions: options,
+      },
+    };
+  }
+
+  // 11: Mirror Clock Spatial Reflection
+  if (templateIndex === 11) {
+    const shownHour = 1 + Math.floor(rng() * 11);
+    const shownMinute = rng() > 0.5 ? 0 : 30;
+    const totalShown = (shownHour % 12) * 60 + shownMinute;
+    const mirroredTotal = (720 - totalShown) % 720;
+    const targetHour = Math.floor(mirroredTotal / 60) === 0 ? 12 : Math.floor(mirroredTotal / 60);
+    const targetMinute = mirroredTotal % 60;
+    const shownStr = `${shownHour}:${String(shownMinute).padStart(2, '0')}`;
+    const targetStr = `${targetHour}:${String(targetMinute).padStart(2, '0')}`;
+
+    return {
+      id: `${idPrefix}_${level}`,
+      level,
+      category: 'Spatial',
+      difficulty,
+      question: `A clock reads ${shownStr} in a mirror. What is the REAL time?`,
+      interactionType: 'toggle_switch',
+      objects: [],
+      hint: `Subtract ${shownStr} from 12:00 to mirror the hands left-to-right!`,
+      answerExplanation: `12:00 − ${shownStr} = ${targetStr}.`,
+      successResponse: `${targetStr}! Mirror vision sharp.`,
+      failureResponse: 'Flip the clock hands horizontally across the 12–6 line!',
+      rewardAmount,
+      config: {
+        toggleMode: 'clock',
+        diagram: 'mirror_clock',
+        diagramData: { shownHour, shownMinute },
+        initialTime: { hour: shownHour, minute: shownMinute },
+        targetTime: { hour: targetHour, minute: targetMinute },
+      },
+    };
+  }
+
+  // 12: Color-Word Stroop Lateral Trick
+  if (templateIndex === 12) {
+    const palette = [
+      { word: 'BLUE', hex: '#3B82F6' },
+      { word: 'RED', hex: '#EF4444' },
+      { word: 'GREEN', hex: '#10B981' },
+      { word: 'GOLD', hex: '#F59E0B' },
+      { word: 'PURPLE', hex: '#A855F7' },
+    ];
+    const target = palette[Math.floor(rng() * palette.length)];
+    const decoys = palette.filter((p) => p.word !== target.word);
+    const coords = [
+      [28, 38],
+      [72, 38],
+      [28, 72],
+      [72, 72],
+    ];
+    return {
+      id: `${idPrefix}_${level}`,
+      level,
+      category: 'Lateral',
+      difficulty,
+      question: `Tap the word ${target.word}!`,
+      interactionType: 'lateral_canvas',
+      objects: decoys.map((d, i) => ({
+        id: `sw_${i}`,
+        art: 'word_tile' as ArtKind,
+        text: d.word,
+        color: target.hex,
+        x: coords[i][0],
+        y: coords[i][1],
+        scale: 1.15,
+        clickable: true,
+      })),
+      hint: `None of the tiles spell ${target.word}! Look inside the question banner at the top.`,
+      answerExplanation: `Tap the word "${target.word}" directly inside the question!`,
+      successResponse: 'Sharp lateral thinker!',
+      failureResponse: `Read every tile carefully—does any tile say ${target.word}?`,
+      rewardAmount,
+      config: { lateralMode: 'tap_word_in_question', lateralTargetWord: target.word },
+    };
+  }
+
+  // 13: Creature Legs Mix (with 0-leg fish trap & 8-leg spider!)
+  const pool: { art: ArtKind; label: string; legs: number }[] = [
+    { art: 'spider', label: 'Spider', legs: 8 },
+    { art: 'ant', label: 'Ant', legs: 6 },
+    { art: 'bee', label: 'Bee', legs: 6 },
+    { art: 'cat', label: 'Cat', legs: 4 },
+    { art: 'dog', label: 'Dog', legs: 4 },
+    { art: 'bird', label: 'Bird', legs: 2 },
+    { art: 'fish', label: 'Fish', legs: 0 },
+  ];
+  const pickCount = tierNum >= 4 ? 4 : 3;
+  const chosen = [...pool].sort(() => rng() - 0.5).slice(0, pickCount);
+  const totalLegs = chosen.reduce((s, c) => s + c.legs, 0);
+  const coords =
+    pickCount === 4
+      ? [
+          [26, 36],
+          [74, 36],
+          [26, 70],
+          [74, 70],
+        ]
+      : [
+          [22, 50],
+          [50, 50],
+          [78, 50],
+        ];
   return {
     id: `${idPrefix}_${level}`,
     level,
-    category: 'Math',
+    category: 'Counting',
     difficulty,
-    question: `2 Melons = ${2 * applesPerMelon} Apples, and 1 Apple = ${cherriesPerApple} Cherries. How many Cherries equal ${melonsAsked} Melons?`,
-    interactionType: 'number_entry',
-    objects: [],
-    hint: `First find 1 Melon = ${applesPerMelon} Apples. Multiply ${melonsAsked} × ${applesPerMelon} × ${cherriesPerApple}!`,
-    answerExplanation: `${melonsAsked} Melons = ${melonsAsked * applesPerMelon} Apples = ${totalCherries} Cherries!`,
-    successResponse: `${totalCherries} cherries! Multi-step ratio solved.`,
-    failureResponse: 'Convert Melons → Apples first, then Apples → Cherries!',
+    question: `How many legs do all these creatures have altogether?`,
+    interactionType: 'counting',
+    objects: chosen.map((c, idx) => ({
+      id: `leg_${idx}`,
+      art: c.art,
+      label: c.label,
+      x: coords[idx][0],
+      y: coords[idx][1],
+      scale: pickCount === 4 ? 0.96 : 1.04,
+    })),
+    hint: `Legs: ${chosen.map((c) => `${c.label} (${c.legs})`).join(' + ')}.`,
+    answerExplanation: `${chosen.map((c) => c.legs).join(' + ')} = ${totalLegs} legs!`,
+    successResponse: `${totalLegs} legs counted accurately!`,
+    failureResponse: 'Watch out: spiders have 8, insects 6, birds 2, and fish 0!',
     rewardAmount,
-    config: {
-      correctNumber: totalCherries,
-      diagram: 'balance_scale',
-      diagramData: {
-        left: `2 Melons = ${2 * applesPerMelon} Apples`,
-        right: `1 Apple = ${cherriesPerApple} Cherries`,
-      },
-    },
+    config: { correctNumber: totalLegs, initialCount: 0 },
   };
 }

@@ -70,9 +70,23 @@ export const PuzzleRenderer: React.FC<PuzzleRendererProps> = ({
   const latestPositionsRef = useRef<Record<string, ObjPos>>({});
   const onSolveRef = useRef(onSolve);
   onSolveRef.current = onSolve;
+  const solveTimerRef = useRef<number | null>(null);
+  const shakeTimerRef = useRef<number | null>(null);
+
+  const clearPendingTimers = () => {
+    if (solveTimerRef.current !== null) {
+      window.clearTimeout(solveTimerRef.current);
+      solveTimerRef.current = null;
+    }
+    if (shakeTimerRef.current !== null) {
+      window.clearTimeout(shakeTimerRef.current);
+      shakeTimerRef.current = null;
+    }
+  };
 
   // Reset all state when puzzle changes
   useEffect(() => {
+    clearPendingTimers();
     const initPos: Record<string, ObjPos> = {};
     const initVar: Record<string, string> = {};
     const initHid: Record<string, boolean> = {};
@@ -104,6 +118,9 @@ export const PuzzleRenderer: React.FC<PuzzleRendererProps> = ({
     setBalloonStep(0);
     setSmudgeAlpha(1);
     dragRef.current = null;
+    return () => {
+      clearPendingTimers();
+    };
   }, [puzzle.id]);
 
   // Triggered when player interacts with special lateral element outside canvas (e.g. HUD bulb / question word)
@@ -116,16 +133,31 @@ export const PuzzleRenderer: React.FC<PuzzleRendererProps> = ({
 
   const triggerMistake = (id?: string, msg?: string) => {
     if (id) {
+      if (shakeTimerRef.current !== null) {
+        window.clearTimeout(shakeTimerRef.current);
+      }
       setShakeId(id);
-      setTimeout(() => setShakeId(null), 400);
+      shakeTimerRef.current = window.setTimeout(() => {
+        shakeTimerRef.current = null;
+        setShakeId(null);
+      }, 400);
     }
     onMistake(msg || puzzle.failureResponse);
   };
 
   const triggerSolve = () => {
     if (solvedLock) return;
+    clearPendingTimers();
     setSolvedLock(true);
-    onSolve();
+    onSolveRef.current();
+  };
+
+  const scheduleSolve = (delayMs: number) => {
+    if (solvedLock || solveTimerRef.current !== null) return;
+    solveTimerRef.current = window.setTimeout(() => {
+      solveTimerRef.current = null;
+      triggerSolve();
+    }, delayMs);
   };
 
   const distPct = (a: ObjPos, b: ObjPos) => {
@@ -134,26 +166,72 @@ export const PuzzleRenderer: React.FC<PuzzleRendererProps> = ({
     return Math.sqrt(dx * dx + dy * dy);
   };
 
+  // Track completed pieces for multi-piece dragGoal.alsoDrag puzzles
+  const [placedDrags, setPlacedDrags] = useState<Record<string, boolean>>({});
+  const latestPlacedRef = useRef<Record<string, boolean>>({});
+
+  // Reset placedDrags whenever puzzle changes (synced via effect below)
+  useEffect(() => {
+    latestPlacedRef.current = {};
+    setPlacedDrags({});
+  }, [puzzle.id]);
+
   // Evaluate drag completion after pointer up or move
   const checkDragOutcome = (dragId: string, curPositions: Record<string, ObjPos>) => {
     if (solvedLock) return;
 
     if (puzzle.interactionType === 'drag_drop' && puzzle.config.dragGoal) {
-      const { dragId: goalDragId, targetId, radius = 22, moveAway, obstacleId } = puzzle.config.dragGoal;
-      if (dragId === goalDragId) {
+      const { dragId: goalDragId, targetId, radius = 22, moveAway, obstacleId, alsoDrag } = puzzle.config.dragGoal;
+      const targetPos = curPositions[targetId];
+      if (!targetPos) return;
+
+      const checkObstacle = () => {
         if (obstacleId && curPositions[obstacleId]) {
-          const dObsTarget = distPct(curPositions[obstacleId], curPositions[targetId]);
+          const dObsTarget = distPct(curPositions[obstacleId], targetPos);
           if (dObsTarget < 18) {
             triggerMistake(obstacleId, 'Something is blocking the way! Move the obstacle first.');
-            return;
+            return true;
           }
         }
-        const d = distPct(curPositions[dragId], curPositions[targetId]);
-        if (!moveAway && d <= radius) {
-          setPositions((p) => ({ ...p, [dragId]: { ...curPositions[targetId] } }));
-          triggerSolve();
-        } else if (moveAway && d >= radius) {
-          triggerSolve();
+        return false;
+      };
+
+      if (dragId === goalDragId) {
+        if (checkObstacle()) return;
+        const d = distPct(curPositions[dragId], targetPos);
+        const satisfied = moveAway ? d >= radius : d <= radius;
+        if (satisfied) {
+          if (!moveAway) {
+            setPositions((p) => ({ ...p, [dragId]: { ...targetPos } }));
+          }
+          if (alsoDrag) {
+            const nextPlaced = { ...latestPlacedRef.current, [dragId]: true };
+            latestPlacedRef.current = nextPlaced;
+            setPlacedDrags(nextPlaced);
+            soundEngine.playPop();
+            if (nextPlaced[alsoDrag.dragId]) {
+              scheduleSolve(260);
+            }
+          } else {
+            triggerSolve();
+          }
+        }
+        return;
+      }
+
+      if (alsoDrag && dragId === alsoDrag.dragId) {
+        const alsoTarget = curPositions[alsoDrag.targetId];
+        if (!alsoTarget) return;
+        const d = distPct(curPositions[dragId], alsoTarget);
+        if (d <= radius) {
+          setPositions((p) => ({ ...p, [dragId]: { ...alsoTarget } }));
+          const nextPlaced = { ...latestPlacedRef.current, [dragId]: true };
+          latestPlacedRef.current = nextPlaced;
+          setPlacedDrags(nextPlaced);
+          soundEngine.playPop();
+          if (nextPlaced[goalDragId]) {
+            scheduleSolve(260);
+          }
         }
       }
       return;
@@ -166,7 +244,7 @@ export const PuzzleRenderer: React.FC<PuzzleRendererProps> = ({
         if (d > 22) {
           setVariants((v) => ({ ...v, flower: 'bloom' }));
           // Swap wilted to bloom visually via art override handled below
-          setTimeout(() => triggerSolve(), 350);
+          scheduleSolve(350);
         }
       } else if (mode === 'wake_owl' && dragId === 'sun') {
         const sunInit = puzzle.objects.find((o) => o.id === 'sun') ?? puzzle.objects[0];
@@ -174,7 +252,7 @@ export const PuzzleRenderer: React.FC<PuzzleRendererProps> = ({
         if (d > 24 || curPositions['sun'].x < 14 || curPositions['sun'].x > 86 || curPositions['sun'].y > 82) {
           setVariants((v) => ({ ...v, owl: 'awake' }));
           setHiddenIds((h) => ({ ...h, sun: true }));
-          setTimeout(() => triggerSolve(), 350);
+          scheduleSolve(350);
         }
       } else if (mode === 'fridge_elephant' && dragId === 'elephant') {
         const d = distPct(curPositions['elephant'], curPositions['fridge']);
@@ -183,43 +261,46 @@ export const PuzzleRenderer: React.FC<PuzzleRendererProps> = ({
             triggerMistake('fridge', 'The fridge door is still closed! Tap it first.');
           } else {
             setHiddenIds((h) => ({ ...h, elephant: true }));
-            setTimeout(() => {
-              setFridgeOpen(false);
-              setVariants((v) => ({ ...v, fridge: 'closed' }));
-              triggerSolve();
-            }, 300);
+            if (solveTimerRef.current === null) {
+              solveTimerRef.current = window.setTimeout(() => {
+                solveTimerRef.current = null;
+                setFridgeOpen(false);
+                setVariants((v) => ({ ...v, fridge: 'closed' }));
+                triggerSolve();
+              }, 300);
+            }
           }
         }
       } else if (mode === 'melt_ice_key' && dragId === 'fire') {
         const d = distPct(curPositions['fire'], curPositions['ice']);
         if (d < 20) {
           setHiddenIds((h) => ({ ...h, ice: true }));
-          setTimeout(() => triggerSolve(), 350);
+          scheduleSolve(350);
         }
       } else if (mode === 'open_chest_with_key' && dragId === 'key') {
         const d = distPct(curPositions['key'], curPositions['chest']);
         if (d < 20) {
           setVariants((v) => ({ ...v, chest: 'open' }));
           setHiddenIds((h) => ({ ...h, key: true }));
-          setTimeout(() => triggerSolve(), 350);
+          scheduleSolve(350);
         }
       } else if (mode === 'feed_cat_fish' && dragId === 'fish') {
         const d = distPct(curPositions['fish'], curPositions['cat']);
         if (d < 22) {
           setHiddenIds((h) => ({ ...h, fish: true }));
-          setTimeout(() => triggerSolve(), 250);
+          scheduleSolve(250);
         }
       } else if (mode === 'combine_battery_bulb' && dragId === 'battery') {
         const d = distPct(curPositions['battery'], curPositions['bulb']);
         if (d < 22) {
           setVariants((v) => ({ ...v, bulb: 'lit' }));
-          setTimeout(() => triggerSolve(), 300);
+          scheduleSolve(300);
         }
       } else if (mode === 'catch_butterfly' && dragId === 'butterfly') {
         const d = distPct(curPositions['butterfly'], curPositions['flower']);
         if (d < 22) {
           setPositions((p) => ({ ...p, butterfly: { ...curPositions['flower'], y: curPositions['flower'].y - 8 } }));
-          setTimeout(() => triggerSolve(), 300);
+          scheduleSolve(300);
         }
       } else if (mode === 'light_all_candles' && dragId === 'fire') {
         const updated = { ...litCandles };
@@ -232,7 +313,7 @@ export const PuzzleRenderer: React.FC<PuzzleRendererProps> = ({
         });
         setLitCandles(updated);
         if (updated.c1 && updated.c2 && updated.c3) {
-          setTimeout(() => triggerSolve(), 320);
+          scheduleSolve(320);
         }
       }
     }
@@ -269,7 +350,7 @@ export const PuzzleRenderer: React.FC<PuzzleRendererProps> = ({
         setSeqPicked(next);
         soundEngine.playPop();
         if (next.length === order.length) {
-          setTimeout(() => triggerSolve(), 260);
+          scheduleSolve(260);
         }
       } else {
         setSeqPicked([]);
@@ -286,7 +367,7 @@ export const PuzzleRenderer: React.FC<PuzzleRendererProps> = ({
           setFoundTargets(next);
           soundEngine.playCoin();
           if (next.length === targets.length) {
-            setTimeout(() => triggerSolve(), 300);
+            scheduleSolve(300);
           }
         }
       }
@@ -308,7 +389,7 @@ export const PuzzleRenderer: React.FC<PuzzleRendererProps> = ({
         if (nextTaps === 2) setVariants((v) => ({ ...v, egg: 'cracked2' }));
         if (nextTaps >= 3) {
           setVariants((v) => ({ ...v, egg: 'hatched' }));
-          setTimeout(() => triggerSolve(), 350);
+          scheduleSolve(350);
         }
       } else if (mode === 'pop_balloons_order') {
         const order = ['b_red', 'b_blue', 'b_yellow'];
@@ -316,7 +397,7 @@ export const PuzzleRenderer: React.FC<PuzzleRendererProps> = ({
           soundEngine.playPop();
           setHiddenIds((h) => ({ ...h, [obj.id]: true }));
           if (balloonStep + 1 >= order.length) {
-            setTimeout(() => triggerSolve(), 250);
+            scheduleSolve(250);
           } else {
             setBalloonStep(balloonStep + 1);
           }
@@ -556,10 +637,15 @@ export const PuzzleRenderer: React.FC<PuzzleRendererProps> = ({
     }
 
     if (diagram === 'mirror_clock') {
+      const shownHour =
+        typeof diagramData?.shownHour === 'number' ? diagramData.shownHour : 9;
+      const shownMinute =
+        typeof diagramData?.shownMinute === 'number' ? diagramData.shownMinute : 0;
+      const shownLabel = `${shownHour}:${String(shownMinute).padStart(2, '0')}`;
       return (
         <div className="flex items-center justify-center gap-3 mb-2">
           <div className="px-3 py-1 rounded-xl bg-sky-100 border-2 border-[#1E1B18] font-display text-sm font-bold">
-            Mirror shows: 9:00 🪞
+            Mirror shows: {shownLabel} 🪞
           </div>
         </div>
       );
@@ -928,7 +1014,7 @@ export const PuzzleRenderer: React.FC<PuzzleRendererProps> = ({
             >
               <div
                 className={`relative rounded-2xl p-1 ${
-                  isTargetFound ? 'ring-4 ring-emerald-500 bg-emerald-100/70' : ''
+                  isTargetFound || placedDrags[obj.id] ? 'ring-4 ring-emerald-500 bg-emerald-100/70' : ''
                 } ${seqIndex >= 0 ? 'ring-4 ring-amber-400 bg-amber-100/60' : ''}`}
               >
                 <PuzzleArtwork
@@ -961,7 +1047,7 @@ export const PuzzleRenderer: React.FC<PuzzleRendererProps> = ({
                   const next = Math.max(0, prev - 0.06);
                   if (next <= 0.12 && !solvedLock) {
                     soundEngine.playPop();
-                    setTimeout(() => triggerSolve(), 260);
+                    scheduleSolve(260);
                   }
                   return next;
                 });
@@ -972,7 +1058,7 @@ export const PuzzleRenderer: React.FC<PuzzleRendererProps> = ({
                 const next = Math.max(0, prev - 0.25);
                 if (next <= 0.12 && !solvedLock) {
                   soundEngine.playPop();
-                  setTimeout(() => triggerSolve(), 260);
+                  scheduleSolve(260);
                 }
                 return next;
               });

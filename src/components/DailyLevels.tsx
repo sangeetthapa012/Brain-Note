@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Flame,
   Lightbulb,
   Lock,
   LogIn,
@@ -18,12 +19,15 @@ import {
   getDailyAvailability,
   getDailyDayKey,
 } from '../utils/progressManager';
+import { getStreakBonusAmount } from '../utils/retentionManager';
 import { t } from '../utils/i18n';
 import { DAILY_REWARD_AMOUNT } from '../utils/currencyManager';
 
 interface DailyLevelsProps {
   progress: GameProgress;
   isSignedIn: boolean;
+  streakCount: number;
+  bestStreak: number;
   onBack: () => void;
   onStartDaily: (dayKey: string) => void;
   onRequireLogin: () => void;
@@ -35,6 +39,8 @@ const DAYS_PER_PAGE = 7;
 export const DailyLevels: React.FC<DailyLevelsProps> = ({
   progress,
   isSignedIn,
+  streakCount,
+  bestStreak,
   onBack,
   onStartDaily,
   onRequireLogin,
@@ -83,7 +89,7 @@ export const DailyLevels: React.FC<DailyLevelsProps> = ({
           <ArrowLeft className="w-6 h-6 stroke-[2.5]" />
         </button>
 
-        <h2 className="font-display font-bold text-xl tracking-wide text-[#1E1B18]">
+        <h2 className="theme-ink-heading font-display font-bold text-xl tracking-wide text-[#1E1B18]">
           {strings.dailyHeading}
         </h2>
 
@@ -101,6 +107,18 @@ export const DailyLevels: React.FC<DailyLevelsProps> = ({
           </span>
         </button>
       </header>
+
+      {/* Streak & Escalating Bonus Strip */}
+      <div className="mt-2 px-3 py-1.5 rounded-xl bg-[#FED7AA] border-[2.5px] border-[#1E1B18] flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 font-display font-bold text-xs text-[#1E1B18]">
+          <Flame className="w-4 h-4 fill-[#FB923C] text-[#1E1B18]" />
+          <span>{streakCount} Day Streak</span>
+          <span className="text-slate-600 font-hand">· Best {bestStreak}</span>
+        </div>
+        <span className="font-display font-bold text-xs text-amber-900">
+          Next: +{getStreakBonusAmount(streakCount + 1)} 💡
+        </span>
+      </div>
 
       {/* Featured Daily Banner */}
       <div

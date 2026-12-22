@@ -357,24 +357,26 @@ export const SplashLoadingSequence: React.FC<SplashLoadingSequenceProps> = ({
             }`}
           />
 
-          {/* Centered, smaller crisp NEXGEN studio logo + developer credit */}
-          <div
-            className={`relative z-10 flex flex-col items-center gap-3 px-6 transition-all duration-500 ${
+          {/* Centered, smaller crisp NEXGEN studio logo */}
+          <img
+            src={STUDIO_LOGO_IMG}
+            alt="Nexgen Studio"
+            referrerPolicy="no-referrer"
+            className={`relative z-10 w-[72%] max-w-[290px] h-auto object-contain select-none [mask-image:radial-gradient(ellipse_96%_82%_at_54%_54%,black_74%,transparent_100%)] transition-all duration-500 ${
               phase === 'STUDIO_HOLD'
                 ? 'opacity-100 scale-100'
                 : 'opacity-0 scale-95'
             }`}
+          />
+
+          {/* Developer credit anchored at the bottom */}
+          <p
+            className={`absolute inset-x-0 bottom-8 sm:bottom-10 z-10 px-6 pb-[env(safe-area-inset-bottom)] font-display font-medium text-sm sm:text-base tracking-wide text-white/90 drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)] text-center select-none transition-opacity duration-500 ${
+              phase === 'STUDIO_HOLD' ? 'opacity-100' : 'opacity-0'
+            }`}
           >
-            <img
-              src={STUDIO_LOGO_IMG}
-              alt="Nexgen Studio"
-              referrerPolicy="no-referrer"
-              className="w-[72%] max-w-[290px] h-auto object-contain select-none [mask-image:radial-gradient(ellipse_96%_82%_at_54%_54%,black_74%,transparent_100%)]"
-            />
-            <p className="font-display font-medium text-sm sm:text-base tracking-wide text-white/90 drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)] text-center select-none">
-              Developed by Sangeet Thapa
-            </p>
-          </div>
+            Developed by Sangeet Thapa
+          </p>
         </div>
       )}
 

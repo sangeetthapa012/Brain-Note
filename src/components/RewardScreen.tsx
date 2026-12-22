@@ -1,15 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, Home, Trophy } from 'lucide-react';
+import { Check, Flame, Home, Star, Trophy } from 'lucide-react';
 import { GameProgress, PuzzleDefinition } from '../types/game';
 import { ConfettiBurst } from './ConfettiBurst';
 import { t } from '../utils/i18n';
 import { soundEngine } from '../utils/sound';
 import { SHARE_REWARD_AMOUNT } from '../utils/currencyManager';
+import { formatDuration } from '../utils/retentionManager';
 
 interface RewardScreenProps {
   progress: GameProgress;
   puzzle: PuzzleDefinition;
   earnedAmount: number;
+  earnedStars: 1 | 2 | 3;
+  firstTryBonus: number;
+  streakBonus: number;
+  streakCount: number;
+  solveDurationMs: number;
   isDaily: boolean;
   adClaimed: boolean;
   adModalOpen: boolean;
@@ -122,6 +128,11 @@ export const RewardScreen: React.FC<RewardScreenProps> = ({
   progress,
   puzzle,
   earnedAmount,
+  earnedStars,
+  firstTryBonus,
+  streakBonus,
+  streakCount,
+  solveDurationMs,
   isDaily,
   adClaimed,
   adModalOpen,
@@ -232,7 +243,7 @@ export const RewardScreen: React.FC<RewardScreenProps> = ({
           <Home className="w-5 h-5 stroke-[2.3]" />
         </button>
 
-        <h2 className="font-display font-bold text-[26px] tracking-wide text-[#1E1B18]">
+        <h2 className="theme-ink-heading font-display font-bold text-[26px] tracking-wide text-[#1E1B18]">
           {isDaily ? 'DAILY CLEARED' : `${strings.levelLabel} ${puzzle.level}`}
         </h2>
 
@@ -254,21 +265,54 @@ export const RewardScreen: React.FC<RewardScreenProps> = ({
         </button>
       </header>
 
-      {/* Center Content: Response + Oscillating Bonus Meter + Ad/Next/Share/NoAds */}
-      <div className="relative z-10 flex-1 flex flex-col items-center justify-center px-5 text-center gap-5">
-        <p className="font-hand text-[24px] leading-snug tracking-wide text-[#1E1B18] uppercase max-w-[330px]">
+      {/* Center Content: Stars + Response + Bonuses + Oscillating Bonus Meter */}
+      <div className="relative z-10 flex-1 flex flex-col items-center justify-center px-5 text-center gap-3.5">
+        {/* Earned Star Rating + Solve Time */}
+        <div className="flex flex-col items-center gap-1">
+          <div className="flex items-center gap-2">
+            {[1, 2, 3].map((s) => (
+              <Star
+                key={s}
+                className={`w-9 h-9 transition-transform ${
+                  s <= earnedStars
+                    ? 'fill-[#FACC15] text-[#1E1B18] scale-105'
+                    : 'fill-slate-200 text-slate-400 scale-90'
+                } stroke-[2.2]`}
+              />
+            ))}
+          </div>
+          {solveDurationMs > 0 && (
+            <span className="theme-ink-muted font-display font-bold text-xs text-slate-600 tabular-nums">
+              Solved in {formatDuration(solveDurationMs)}
+            </span>
+          )}
+        </div>
+
+        <p className="theme-ink-heading font-hand text-[22px] leading-snug tracking-wide text-[#1E1B18] uppercase max-w-[330px]">
           {puzzle.successResponse}
         </p>
 
-        {/* Only show automatic award banner when a 10-level milestone (or daily) was earned */}
-        {earnedAmount > 0 && (
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-2xl bg-[#FEF08A] border-[2.5px] border-[#1E1B18] shadow-[0_3px_0_#1E1B18] font-display font-bold text-base">
-            <Trophy className="w-5 h-5 text-amber-600" />
-            <span>
-              {isDaily
-                ? `Daily Bonus! +${earnedAmount} 💡`
-                : `10th Level Bonus! +${earnedAmount} 💡`}
-            </span>
+        {/* Compact Bonus Pills */}
+        {(earnedAmount > 0 || firstTryBonus > 0 || streakBonus > 0) && (
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            {earnedAmount > 0 && (
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-2xl bg-[#FEF08A] border-[2.5px] border-[#1E1B18] shadow-[0_2px_0_#1E1B18] font-display font-bold text-xs">
+                <Trophy className="w-4 h-4 text-amber-600" />
+                <span>{isDaily ? `Daily +${earnedAmount}` : `Milestone +${earnedAmount}`} 💡</span>
+              </div>
+            )}
+            {firstTryBonus > 0 && (
+              <div className="inline-flex items-center gap-1 px-3 py-1 rounded-2xl bg-[#DCFCE7] border-[2.5px] border-[#1E1B18] shadow-[0_2px_0_#1E1B18] font-display font-bold text-xs">
+                <Star className="w-3.5 h-3.5 fill-[#FACC15] text-[#1E1B18]" />
+                <span>1st Try +{firstTryBonus} 💡</span>
+              </div>
+            )}
+            {streakBonus > 0 && (
+              <div className="inline-flex items-center gap-1 px-3 py-1 rounded-2xl bg-[#FED7AA] border-[2.5px] border-[#1E1B18] shadow-[0_2px_0_#1E1B18] font-display font-bold text-xs">
+                <Flame className="w-3.5 h-3.5 fill-[#FB923C] text-[#1E1B18]" />
+                <span>{streakCount}d Streak +{streakBonus} 💡</span>
+              </div>
+            )}
           </div>
         )}
 

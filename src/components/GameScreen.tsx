@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Settings, MoreHorizontal, Lightbulb, Check, X, ArrowLeft } from 'lucide-react';
-import { GameProgress, PuzzleDefinition } from '../types/game';
+import { GameProgress, PuzzleDefinition, SolveMeta } from '../types/game';
 import { PuzzleRenderer } from './PuzzleRenderer';
 import { BottomControlPanel } from './BottomControlPanel';
 import { ConfettiBurst } from './ConfettiBurst';
@@ -22,7 +22,8 @@ interface GameScreenProps {
   onOpenDaily: () => void;
   onOpenVideoReward: () => void;
   onOpenSkip: () => void;
-  onPuzzleSolved: () => void;
+  onMistakeRecorded?: () => void;
+  onPuzzleSolved: (meta: SolveMeta) => void;
 }
 
 export const GameScreen: React.FC<GameScreenProps> = ({
@@ -39,6 +40,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   onOpenDaily,
   onOpenVideoReward,
   onOpenSkip,
+  onMistakeRecorded,
   onPuzzleSolved,
 }) => {
   const strings = t(progress.settings.language);
@@ -53,6 +55,9 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   const [qOffset, setQOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const qDragRef = useRef<{ sx: number; sy: number; ox: number; oy: number } | null>(null);
   const wrongTimerRef = useRef<number | null>(null);
+  const attemptStartRef = useRef<number>(Date.now());
+  const mistakesRef = useRef<number>(0);
+  const solveDurationRef = useRef<number>(0);
 
   useEffect(() => {
     if (wrongTimerRef.current !== null) {
@@ -64,6 +69,9 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     setShowConfetti(false);
     setExternalTrigger(0);
     setQOffset({ x: 0, y: 0 });
+    attemptStartRef.current = Date.now();
+    mistakesRef.current = 0;
+    solveDurationRef.current = 0;
     return () => {
       if (wrongTimerRef.current !== null) {
         window.clearTimeout(wrongTimerRef.current);
@@ -78,6 +86,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       window.clearTimeout(wrongTimerRef.current);
       wrongTimerRef.current = null;
     }
+    solveDurationRef.current = Math.max(500, Date.now() - attemptStartRef.current);
     soundEngine.playSuccess();
     setFeedback('correct');
     setFeedbackMsg(puzzle.successResponse);
@@ -85,6 +94,8 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   };
 
   const handleMistake = (msg?: string) => {
+    mistakesRef.current += 1;
+    onMistakeRecorded?.();
     soundEngine.playError();
     setFeedback('wrong');
     setFeedbackMsg(msg || puzzle.failureResponse);
@@ -125,7 +136,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       const target = puzzle.config.lateralTargetWord!;
       const parts = puzzle.question.split(new RegExp(`(${target})`, 'g'));
       return (
-        <h2 className="font-display font-bold text-[19px] leading-snug text-center text-[#1E1B18] px-2">
+        <h2 className="theme-ink-heading font-display font-bold text-[19px] leading-snug text-center text-[#1E1B18] px-2">
           {parts.map((part, idx) =>
             part === target ? (
               <button
@@ -135,7 +146,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                   soundEngine.playPop();
                   setExternalTrigger((v) => v + 1);
                 }}
-                className="inline-block underline decoration-wavy decoration-sky-500 px-1 rounded hover:bg-yellow-200/70 cursor-pointer"
+                className="inline-block underline decoration-wavy decoration-sky-400 px-1 rounded hover:bg-yellow-200/70 cursor-pointer"
               >
                 {part}
               </button>
@@ -181,7 +192,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           }}
           className="cursor-grab active:cursor-grabbing touch-none select-none px-2"
         >
-          <h2 className="font-display font-bold text-[19px] leading-snug text-center text-[#1E1B18]">
+          <h2 className="theme-ink-heading font-display font-bold text-[19px] leading-snug text-center text-[#1E1B18]">
             {puzzle.question}
           </h2>
         </div>
@@ -189,7 +200,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     }
 
     return (
-      <h2 className="font-display font-bold text-[19px] sm:text-[21px] leading-snug text-center text-[#1E1B18] px-2 text-balance">
+      <h2 className="theme-ink-heading font-display font-bold text-[19px] sm:text-[21px] leading-snug text-center text-[#1E1B18] px-2 text-balance">
         {puzzle.question}
       </h2>
     );
@@ -255,22 +266,10 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       </header>
 
       {/* Subtle Category & Difficulty Metadata */}
-      <div className="shrink-0 flex items-center justify-center gap-2 text-xs font-display font-bold text-slate-600 pt-0.5">
+      <div className="theme-ink-muted shrink-0 flex items-center justify-center gap-2 text-xs font-display font-bold text-slate-600 pt-0.5">
         <span>{puzzle.category}</span>
         <span aria-hidden="true">·</span>
-        <span
-          className={
-            puzzle.difficulty === 'Master'
-              ? 'text-purple-700'
-              : puzzle.difficulty === 'Hard'
-              ? 'text-red-700'
-              : puzzle.difficulty === 'Tricky'
-              ? 'text-amber-700'
-              : 'text-emerald-700'
-          }
-        >
-          {puzzle.difficulty || 'Easy'}
-        </span>
+        <span>{puzzle.difficulty || 'Easy'}</span>
         {isDaily && (
           <>
             <span aria-hidden="true">·</span>
@@ -285,7 +284,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       </div>
 
       {/* Interactive Puzzle Canvas */}
-      <div className="relative flex-1 flex flex-col overflow-hidden px-2 pb-1">
+      <div className="notebook-canvas-surface relative flex-1 flex flex-col overflow-hidden mx-2 px-1 pb-1">
         <PuzzleRenderer
           puzzle={puzzle}
           langSubmitLabel={strings.submit}
@@ -310,7 +309,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
 
         {/* Correct Answer Celebration Overlay */}
         {feedback === 'correct' && (
-          <div className="absolute inset-0 bg-[#FFFDF7]/85 backdrop-blur-[2px] flex flex-col items-center justify-center gap-3 p-4 z-30 animate-pop-in">
+          <div className="absolute inset-0 bg-[#FFFDF7]/90 backdrop-blur-[2px] flex flex-col items-center justify-center gap-3 p-4 z-30 animate-pop-in">
             <div className="w-24 h-24 rounded-full bg-[#4ADE80] border-[4px] border-[#1E1B18] shadow-[0_6px_0_#1E1B18] flex items-center justify-center">
               <Check className="w-14 h-14 text-[#1E1B18] stroke-[4]" />
             </div>
@@ -321,7 +320,12 @@ export const GameScreen: React.FC<GameScreenProps> = ({
               type="button"
               onClick={() => {
                 soundEngine.playPop();
-                onPuzzleSolved();
+                onPuzzleSolved({
+                  mistakes: mistakesRef.current,
+                  usedHint: progress.unlockedHints.includes(puzzle.id),
+                  usedReveal: progress.revealedAnswers.includes(puzzle.id),
+                  durationMs: solveDurationRef.current || Date.now() - attemptStartRef.current,
+                });
               }}
               className="sketch-btn px-8 py-3 rounded-2xl bg-[#4ADE80] font-display font-bold text-xl"
             >

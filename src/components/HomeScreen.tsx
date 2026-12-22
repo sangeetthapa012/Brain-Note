@@ -1,5 +1,5 @@
 import React from 'react';
-import { Settings, MoreHorizontal } from 'lucide-react';
+import { Settings, MoreHorizontal, Trophy, Flame } from 'lucide-react';
 import { GameProgress } from '../types/game';
 import { BrainMascot } from './BrainMascot';
 import { t } from '../utils/i18n';
@@ -9,6 +9,8 @@ import { formatDailyCountdown, getDailyAvailability } from '../utils/progressMan
 interface HomeScreenProps {
   progress: GameProgress;
   isSignedIn: boolean;
+  streakCount: number;
+  unclaimedBadges: number;
   onOpenLevels: () => void;
   onOpenDaily: () => void;
   onOpenSettings: () => void;
@@ -16,6 +18,7 @@ interface HomeScreenProps {
   onOpenCurrency: () => void;
   onOpenVip: () => void;
   onOpenProgress: () => void;
+  onOpenBadges: () => void;
 }
 
 const HandBulbSvg: React.FC<{ className?: string }> = ({ className = 'w-9 h-9' }) => (
@@ -73,6 +76,8 @@ const DailyCalendarSvg: React.FC<{ dayNumber: number }> = ({ dayNumber }) => (
 export const HomeScreen: React.FC<HomeScreenProps> = ({
   progress,
   isSignedIn,
+  streakCount,
+  unclaimedBadges,
   onOpenLevels,
   onOpenDaily,
   onOpenSettings,
@@ -80,6 +85,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onOpenCurrency,
   onOpenVip,
   onOpenProgress,
+  onOpenBadges,
 }) => {
   const strings = t(progress.settings.language);
   const [nowMs, setNowMs] = React.useState(() => Date.now());
@@ -95,9 +101,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   return (
     <div className="flex-1 flex flex-col justify-between px-4 py-3 overflow-y-auto no-scrollbar">
-      {/* Top Header Bar: Circular yellow Settings & More on left, pill Lightbulb counter on right */}
+      {/* Top Header Bar: Circular yellow Settings, More, & Badges on left, pill Lightbulb counter on right */}
       <header className="flex items-center justify-between gap-2 pt-0.5">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             aria-label="Settings"
@@ -120,6 +126,22 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           >
             <MoreHorizontal className="w-5 h-5 text-[#1E1B18] stroke-[3]" />
           </button>
+          <button
+            type="button"
+            aria-label="Badges & Stats"
+            onClick={() => {
+              soundEngine.playTap();
+              onOpenBadges();
+            }}
+            className="relative sketch-btn w-10 h-10 rounded-full bg-[#FED7AA] flex items-center justify-center"
+          >
+            <Trophy className="w-5 h-5 text-[#1E1B18] stroke-[2.3]" />
+            {unclaimedBadges > 0 && (
+              <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[#EF4444] text-white border-2 border-[#1E1B18] font-display font-bold text-[10px] flex items-center justify-center">
+                {unclaimedBadges}
+              </span>
+            )}
+          </button>
         </div>
 
         <button
@@ -141,8 +163,22 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       </header>
 
       {/* Main Center Stack: Headline + Green LEVEL Pill + Save Circle & VIP Mascot */}
-      <div className="flex-1 flex flex-col items-center justify-center gap-5 py-2">
-        <h1 className="font-display font-bold text-[28px] sm:text-[31px] leading-[1.18] tracking-wide text-center text-[#1E1B18] max-w-[330px] text-balance">
+      <div className="flex-1 flex flex-col items-center justify-center gap-4 py-2">
+        {streakCount > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playTap();
+              onOpenBadges();
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FED7AA] border-[2.5px] border-[#1E1B18] shadow-[0_2px_0_#1E1B18] font-display font-bold text-xs text-[#1E1B18]"
+          >
+            <Flame className="w-4 h-4 fill-[#FB923C] text-[#1E1B18]" />
+            <span>{streakCount}-Day Streak</span>
+          </button>
+        )}
+
+        <h1 className="theme-ink-heading font-display font-bold text-[28px] sm:text-[31px] leading-[1.18] tracking-wide text-center text-[#1E1B18] max-w-[330px] text-balance">
           {strings.homeHeadline}
         </h1>
 
@@ -217,7 +253,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </span>
           )}
         </div>
-        <span className="font-display font-bold text-lg tracking-wide text-[#1E1B18] uppercase text-left leading-tight">
+        <span className="theme-ink-heading font-display font-bold text-lg tracking-wide text-[#1E1B18] uppercase text-left leading-tight">
           {!dailyDone
             ? strings.dailyAvailable
             : dailyAvail.requiresLogin

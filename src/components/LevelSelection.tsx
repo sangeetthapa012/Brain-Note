@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, ChevronLeft, ChevronRight, Lightbulb, Lock, Check } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Lightbulb, Lock, Check, Star } from 'lucide-react';
 import { GameProgress } from '../types/game';
 import { t } from '../utils/i18n';
 import { soundEngine } from '../utils/sound';
@@ -7,6 +7,7 @@ import { MAX_LEVELS } from '../utils/progressManager';
 
 interface LevelSelectionProps {
   progress: GameProgress;
+  starsByLevel: Record<number, number>;
   onBack: () => void;
   onSelectLevel: (level: number) => void;
   onOpenCurrency: () => void;
@@ -26,11 +27,16 @@ const PAGE_SIZE = 20;
 
 export const LevelSelection: React.FC<LevelSelectionProps> = ({
   progress,
+  starsByLevel,
   onBack,
   onSelectLevel,
   onOpenCurrency,
 }) => {
   const strings = t(progress.settings.language);
+  const totalStars = useMemo(
+    () => Object.values(starsByLevel).reduce((sum, s) => sum + s, 0),
+    [starsByLevel]
+  );
 
   const initialRangeIdx = Math.min(
     RANGES.length - 1,
@@ -96,9 +102,17 @@ export const LevelSelection: React.FC<LevelSelectionProps> = ({
           <ArrowLeft className="w-6 h-6 stroke-[2.5]" />
         </button>
 
-        <h2 className="font-display font-bold text-2xl tracking-wide text-[#1E1B18]">
-          {strings.levelsHeading}
-        </h2>
+        <div className="flex flex-col items-center leading-tight">
+          <h2 className="theme-ink-heading font-display font-bold text-2xl tracking-wide text-[#1E1B18]">
+            {strings.levelsHeading}
+          </h2>
+          {totalStars > 0 && (
+            <span className="theme-ink-muted inline-flex items-center gap-0.5 font-display font-bold text-[11px] text-amber-700">
+              <Star className="w-3 h-3 fill-[#FACC15] text-[#1E1B18]" />
+              {totalStars} stars
+            </span>
+          )}
+        </div>
 
         <button
           type="button"
@@ -149,6 +163,7 @@ export const LevelSelection: React.FC<LevelSelectionProps> = ({
           const isUnlocked = lvl <= progress.highestUnlockedLevel;
           const isCompleted = progress.completedLevels.includes(lvl);
           const isCurrent = lvl === progress.currentLevel;
+          const stars = starsByLevel[lvl] ?? (isCompleted ? 1 : 0);
 
           return (
             <button
@@ -184,6 +199,21 @@ export const LevelSelection: React.FC<LevelSelectionProps> = ({
                 <Lock className="w-4 h-4 text-[#1E1B18] mt-0.5 stroke-[2.5]" />
               )}
 
+              {isCompleted && stars > 0 && (
+                <div className="flex items-center gap-0.5 mt-0.5" aria-label={`${stars} stars`}>
+                  {[1, 2, 3].map((s) => (
+                    <Star
+                      key={s}
+                      className={`w-3 h-3 ${
+                        s <= stars
+                          ? 'fill-[#FACC15] text-[#1E1B18]'
+                          : 'fill-slate-200 text-slate-400'
+                      }`}
+                    />
+                  ))}
+                </div>
+              )}
+
               {isCompleted && (
                 <span className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-[#4ADE80] border-2 border-[#1E1B18] flex items-center justify-center">
                   <Check className="w-3.5 h-3.5 text-[#1E1B18] stroke-[3]" />
@@ -206,7 +236,7 @@ export const LevelSelection: React.FC<LevelSelectionProps> = ({
           Prev
         </button>
 
-        <span className="font-display font-bold text-sm text-slate-700 tabular-nums">
+        <span className="theme-ink-muted font-display font-bold text-sm text-slate-700 tabular-nums">
           Page {pageIdx + 1} / {totalPages}
         </span>
 

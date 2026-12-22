@@ -1,12 +1,20 @@
 import React from 'react';
+import { PaperTheme } from '../types/game';
 
 interface NotebookFrameProps {
+  paperTheme?: PaperTheme;
   children: React.ReactNode;
 }
 
-export const NotebookFrame: React.FC<NotebookFrameProps> = ({ children }) => {
+export const NotebookFrame: React.FC<NotebookFrameProps> = ({
+  paperTheme = 'cream',
+  children,
+}) => {
   return (
-    <div className="wood-desk-bg min-h-dvh w-full flex items-center justify-center p-2 sm:p-4 md:p-6 overflow-hidden">
+    <div
+      data-paper-theme={paperTheme}
+      className="wood-desk-bg min-h-dvh w-full flex items-center justify-center p-2 sm:p-4 md:p-6 overflow-hidden transition-colors duration-300"
+    >
       {/* Subtle decorative wooden desk pencil on wide screens */}
       <div className="hidden lg:block fixed left-10 bottom-14 -rotate-12 pointer-events-none select-none opacity-85">
         <svg width="160" height="28" viewBox="0 0 160 28">
@@ -23,14 +31,14 @@ export const NotebookFrame: React.FC<NotebookFrameProps> = ({ children }) => {
         {/* Stacked paper layers underneath for realistic depth */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 translate-x-[6px] translate-y-[7px] rounded-[22px] bg-[#E8E2D5] border-[3px] border-[#1E1B18]"
+          className="paper-layer-back absolute inset-0 translate-x-[6px] translate-y-[7px] rounded-[22px] bg-[#E8E2D5] border-[3px] border-[#1E1B18]"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 translate-x-[3px] translate-y-[4px] rounded-[22px] bg-[#F5F0E6] border-[3px] border-[#1E1B18]"
+          className="paper-layer-mid absolute inset-0 translate-x-[3px] translate-y-[4px] rounded-[22px] bg-[#F5F0E6] border-[3px] border-[#1E1B18]"
         />
 
-        {/* Primary White Notebook Sheet */}
+        {/* Primary Notebook Sheet */}
         <div className="relative flex-1 flex flex-col notebook-paper rounded-[22px] border-[3px] border-[#1E1B18] shadow-xl overflow-hidden">
           {/* Top binding holes + spiral rings */}
           <div className="relative h-9 shrink-0 flex items-center justify-around px-5 pt-1.5 z-10">
@@ -42,8 +50,8 @@ export const NotebookFrame: React.FC<NotebookFrameProps> = ({ children }) => {
             ))}
           </div>
 
-          {/* Red horizontal margin line near the top */}
-          <div className="w-full h-[2px] bg-red-400/75 shrink-0" />
+          {/* Horizontal margin line near the top */}
+          <div className="paper-margin-line w-full h-[2px] bg-red-400/75 shrink-0" />
 
           {/* Main screen content inside notebook */}
           <div className="relative flex-1 flex flex-col overflow-hidden">

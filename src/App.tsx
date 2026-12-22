@@ -18,7 +18,18 @@ import {
   serializeProgressSnapshot,
   submitAppRatingToCloud,
 } from './utils/cloudSave';
-import { GameProgress, RefreshGrantsResult, ScreenType } from './types/game';
+import { GameProgress, PaperTheme, RefreshGrantsResult, RetentionData, ScreenType, SolveMeta } from './types/game';
+import {
+  getEffectiveCurrentStreak,
+  getUnclaimedBadgeCount,
+  loadRetentionData,
+  recordRetentionHintUsed,
+  recordRetentionMistake,
+  recordRetentionSolve,
+  recordRetentionTheme,
+  resetRetentionData,
+  saveRetentionData,
+} from './utils/retentionManager';
 import {
   formatDailyLabel,
   getDailyAvailability,
@@ -66,6 +77,7 @@ import { ProgressModal } from './components/modals/ProgressModal';
 import { RateModal } from './components/modals/RateModal';
 import { VipModal } from './components/modals/VipModal';
 import { AdminModal } from './components/modals/AdminModal';
+import { BadgesModal } from './components/modals/BadgesModal';
 
 type ModalType =
   | 'none'
@@ -78,13 +90,22 @@ type ModalType =
   | 'progress'
   | 'rate'
   | 'vip'
-  | 'admin';
+  | 'admin'
+  | 'badges';
 
 export default function App() {
   const [progress, setProgress] = useState<GameProgress>(() => loadProgress());
+  const [retention, setRetention] = useState<RetentionData>(() => loadRetentionData());
   const [screen, setScreen] = useState<ScreenType>('HOME');
   const [activeDailyDate, setActiveDailyDate] = useState<string | null>(null);
   const [lastEarned, setLastEarned] = useState<number>(0);
+  const [lastSolveSummary, setLastSolveSummary] = useState<{
+    stars: 1 | 2 | 3;
+    firstTryBonus: number;
+    streakBonus: number;
+    streakCount: number;
+    durationMs: number;
+  }>({ stars: 3, firstTryBonus: 0, streakBonus: 0, streakCount: 0, durationMs: 0 });
   const [modal, setModal] = useState<ModalType>('none');
   const [videoBonusAmount, setVideoBonusAmount] = useState<number>(VIDEO_REWARD_AMOUNT);
   const [rewardAdClaimed, setRewardAdClaimed] = useState<boolean>(false);
@@ -117,6 +138,17 @@ export default function App() {
       progress.settings.vibrationEnabled
     );
   }, [progress]);
+
+  // Persist retention data (streaks, stars, badges, stats, paper theme) locally
+  useEffect(() => {
+    saveRetentionData(retention);
+  }, [retention]);
+
+  const activeStreak = useMemo(() => getEffectiveCurrentStreak(retention), [retention]);
+  const unclaimedBadges = useMemo(
+    () => getUnclaimedBadgeCount(retention, progress),
+    [retention, progress]
+  );
 
   // Initialize Unity Ads bridge once splash settles
   useEffect(() => {
@@ -212,8 +244,8 @@ export default function App() {
           lastSavedSnapshotRef.current = serializeProgressSnapshot(targetProgress);
           setLastSyncedAt(Date.now());
         })
-        .catch((err) => {
-          setSyncError(err instanceof Error ? err.message : 'Cloud sync failed.');
+        .catch(() => {
+          // Keep play smooth offline; background sync retries automatically when online
         })
         .finally(() => {
           setSyncBusy(false);
@@ -222,7 +254,7 @@ export default function App() {
     return unsubscribe;
   }, []);
 
-  // Debounced auto-save to Firestore when signed in & progress changes
+  // Debounced silent auto-save to Firestore when signed in & progress changes
   useEffect(() => {
     if (!authReady || !authUser) return;
     const snapshot = serializeProgressSnapshot(progress);
@@ -237,8 +269,8 @@ export default function App() {
           setLastSyncedAt(Date.now());
           setSyncError(null);
         })
-        .catch((err) => {
-          setSyncError(err instanceof Error ? err.message : 'Cloud backup failed.');
+        .catch(() => {
+          // Transient timeout/offline error: stay silent and retry on next change or reconnect
         })
         .finally(() => {
           setSyncBusy(false);
@@ -247,6 +279,34 @@ export default function App() {
 
     return () => window.clearTimeout(timer);
   }, [authReady, authUser, progress]);
+
+  // Silent background retry whenever connectivity returns or app resumes
+  useEffect(() => {
+    if (!authReady || !authUser) return;
+    const trySilentSync = () => {
+      const snapshot = serializeProgressSnapshot(progressRef.current);
+      if (snapshot === lastSavedSnapshotRef.current) return;
+      saveUserCloudProgress(authUser, progressRef.current, cloudDocExistsRef.current)
+        .then(() => {
+          cloudDocExistsRef.current = true;
+          lastSavedSnapshotRef.current = snapshot;
+          setLastSyncedAt(Date.now());
+          setSyncError(null);
+        })
+        .catch(() => {
+          // Will retry silently next time
+        });
+    };
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') trySilentSync();
+    };
+    window.addEventListener('online', trySilentSync);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener('online', trySilentSync);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [authReady, authUser]);
 
   const handleSignInGoogle = useCallback(async () => {
     setAuthBusy(true);
@@ -351,11 +411,25 @@ export default function App() {
     setScreen('GAME');
   };
 
-  const handlePuzzleSolved = () => {
+  const handlePuzzleSolved = (meta: SolveMeta) => {
     if (activeDailyDate) {
       const alreadyCompleted = progress.daily.completedDates.includes(activeDailyDate);
       const reward = alreadyCompleted ? 0 : DAILY_REWARD_AMOUNT;
+      const result = recordRetentionSolve(retention, {
+        level: activePuzzle.level,
+        isDaily: true,
+        alreadyCleared: alreadyCompleted,
+        meta,
+      });
+      setRetention(result.next);
       setLastEarned(reward);
+      setLastSolveSummary({
+        stars: result.earnedStars,
+        firstTryBonus: 0,
+        streakBonus: result.streakBonus,
+        streakCount: result.newStreak,
+        durationMs: meta.durationMs,
+      });
       setProgress((prev) => {
         let next = prev;
         if (!alreadyCompleted) {
@@ -374,6 +448,13 @@ export default function App() {
             },
           };
         }
+        if (result.streakBonus > 0) {
+          next = addLightbulbs(
+            next,
+            result.streakBonus,
+            `${result.newStreak}-Day Streak Bonus`
+          );
+        }
         return next;
       });
       setRewardAdClaimed(false);
@@ -383,6 +464,13 @@ export default function App() {
 
     const lvl = activePuzzle.level;
     const alreadyCleared = progress.completedLevels.includes(lvl);
+    const result = recordRetentionSolve(retention, {
+      level: lvl,
+      isDaily: false,
+      alreadyCleared,
+      meta,
+    });
+    setRetention(result.next);
     const nextCompletedCount = alreadyCleared
       ? progress.completedLevels.length
       : progress.completedLevels.length + 1;
@@ -390,6 +478,13 @@ export default function App() {
       !alreadyCleared && nextCompletedCount > 0 && nextCompletedCount % 10 === 0;
     const reward = hitTenLevelMilestone ? MILESTONE_REWARD_AMOUNT : 0;
     setLastEarned(reward);
+    setLastSolveSummary({
+      stars: result.earnedStars,
+      firstTryBonus: result.firstTryBonus,
+      streakBonus: result.streakBonus,
+      streakCount: result.newStreak,
+      durationMs: meta.durationMs,
+    });
 
     setProgress((prev) => {
       let next = prev;
@@ -407,6 +502,20 @@ export default function App() {
           next,
           milestoneEarned,
           `10-Level Milestone (${completedLevels.length} Levels)`
+        );
+      }
+      if (result.firstTryBonus > 0) {
+        next = addLightbulbs(
+          next,
+          result.firstTryBonus,
+          `First-Try Bonus (Level ${lvl})`
+        );
+      }
+      if (result.streakBonus > 0) {
+        next = addLightbulbs(
+          next,
+          result.streakBonus,
+          `${result.newStreak}-Day Streak Bonus`
         );
       }
       const highestUnlockedLevel = Math.min(
@@ -457,6 +566,7 @@ export default function App() {
       `Hint: ${activeDailyDate ? 'Daily' : `Level ${activePuzzle.level}`}`
     );
     if (!res.success) return;
+    setRetention((prev) => recordRetentionHintUsed(prev));
     setProgress({
       ...res.nextProgress,
       unlockedHints: [...res.nextProgress.unlockedHints, activePuzzle.id],
@@ -579,8 +689,24 @@ export default function App() {
   const handleResetProgress = () => {
     const fresh = resetProgressStorage();
     setProgress(fresh);
+    setRetention(resetRetentionData());
     setActiveDailyDate(null);
     setScreen('HOME');
+  };
+
+  const handleChangePaperTheme = (theme: PaperTheme) => {
+    setRetention((prev) => recordRetentionTheme(prev, theme));
+  };
+
+  const handleClaimBadge = (badgeId: string, rewardBulbs: number, title: string) => {
+    if (retention.claimedBadges.includes(badgeId)) return;
+    setRetention((prev) => ({
+      ...prev,
+      claimedBadges: prev.claimedBadges.includes(badgeId)
+        ? prev.claimedBadges
+        : [...prev.claimedBadges, badgeId],
+    }));
+    setProgress((prev) => addLightbulbs(prev, rewardBulbs, `Badge: ${title}`));
   };
 
   return (
@@ -591,11 +717,13 @@ export default function App() {
           onComplete={handleSplashComplete}
         />
       )}
-      <NotebookFrame>
+      <NotebookFrame paperTheme={retention.paperTheme}>
       {screen === 'HOME' && (
         <HomeScreen
           progress={progress}
           isSignedIn={Boolean(authUser)}
+          streakCount={activeStreak}
+          unclaimedBadges={unclaimedBadges}
           onOpenLevels={() => setScreen('LEVELS')}
           onOpenDaily={() => setScreen('DAILY')}
           onOpenSettings={() => setModal('settings')}
@@ -606,6 +734,7 @@ export default function App() {
             setAuthPromptSubtitle(undefined);
             setModal('progress');
           }}
+          onOpenBadges={() => setModal('badges')}
         />
       )}
 
@@ -630,6 +759,7 @@ export default function App() {
       {screen === 'LEVELS' && (
         <LevelSelection
           progress={progress}
+          starsByLevel={retention.starsByLevel}
           onBack={() => setScreen('HOME')}
           onSelectLevel={handleStartLevel}
           onOpenCurrency={() => setModal('currency')}
@@ -640,6 +770,8 @@ export default function App() {
         <DailyLevels
           progress={progress}
           isSignedIn={Boolean(authUser)}
+          streakCount={activeStreak}
+          bestStreak={retention.bestStreak}
           onBack={() => setScreen('HOME')}
           onStartDaily={handleStartDaily}
           onRequireLogin={() => {
@@ -675,6 +807,7 @@ export default function App() {
           }}
           onOpenVideoReward={openStandardVideoReward}
           onOpenSkip={() => setModal('skip')}
+          onMistakeRecorded={() => setRetention((prev) => recordRetentionMistake(prev))}
           onPuzzleSolved={handlePuzzleSolved}
         />
       )}
@@ -684,6 +817,11 @@ export default function App() {
           progress={progress}
           puzzle={activePuzzle}
           earnedAmount={lastEarned}
+          earnedStars={lastSolveSummary.stars}
+          firstTryBonus={lastSolveSummary.firstTryBonus}
+          streakBonus={lastSolveSummary.streakBonus}
+          streakCount={lastSolveSummary.streakCount}
+          solveDurationMs={lastSolveSummary.durationMs}
           isDaily={Boolean(activeDailyDate)}
           adClaimed={rewardAdClaimed}
           adModalOpen={modal === 'video'}
@@ -761,9 +899,11 @@ export default function App() {
       {modal === 'settings' && (
         <SettingsModal
           settings={progress.settings}
+          paperTheme={retention.paperTheme}
           onUpdateSettings={(nextSettings) =>
             setProgress((prev) => ({ ...prev, settings: nextSettings }))
           }
+          onChangePaperTheme={handleChangePaperTheme}
           onResetProgress={handleResetProgress}
           onClose={() => setModal('none')}
         />
@@ -787,7 +927,17 @@ export default function App() {
             setAuthPromptSubtitle(undefined);
             setModal('progress');
           }}
+          onOpenBadges={() => setModal('badges')}
           onOpenAdmin={() => setModal('admin')}
+          onClose={() => setModal('none')}
+        />
+      )}
+
+      {modal === 'badges' && (
+        <BadgesModal
+          progress={progress}
+          retention={retention}
+          onClaimBadge={handleClaimBadge}
           onClose={() => setModal('none')}
         />
       )}

@@ -1072,6 +1072,634 @@ export const PuzzleArtwork: React.FC<PuzzleArtworkProps> = ({
         </div>
       );
 
+    case 'door':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <rect x="24" y="10" width="52" height="82" rx="6" fill={color || '#B45309'} stroke="#1E1B18" strokeWidth="3.5" />
+          <rect x="32" y="18" width="36" height="28" rx="3" fill={variant === 'open' ? '#FEF08A' : '#D97706'} stroke="#1E1B18" strokeWidth="2.5" />
+          <rect x="32" y="54" width="36" height="28" rx="3" fill="#92400E" stroke="#1E1B18" strokeWidth="2.5" />
+          <circle cx="64" cy="52" r="4.5" fill="#FDE047" stroke="#1E1B18" strokeWidth="2.2" />
+          {variant === 'clue' && (
+            <polygon points="50,24 55,34 45,34" fill="#4ADE80" stroke="#1E1B18" strokeWidth="2" />
+          )}
+        </svg>
+      );
+
+    case 'magnifying_glass':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <line x1="60" y1="60" x2="86" y2="86" stroke="#78350F" strokeWidth="10" strokeLinecap="round" />
+          <line x1="60" y1="60" x2="86" y2="86" stroke="#1E1B18" strokeWidth="3.5" strokeLinecap="round" />
+          <circle cx="42" cy="42" r="26" fill="#E0F2FE" fillOpacity="0.7" stroke="#1E1B18" strokeWidth="4" />
+          <path d="M 28 32 Q 36 22 48 26" fill="none" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'bottle':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <rect x="40" y="12" width="20" height="10" rx="2" fill="#2563EB" stroke="#1E1B18" strokeWidth="3" />
+          <path d="M 38 22 L 30 38 L 30 82 Q 30 90 38 90 L 62 90 Q 70 90 70 82 L 70 38 L 62 22 Z" fill="#BAE6FD" stroke="#1E1B18" strokeWidth="3.5" strokeLinejoin="round" />
+          <rect x="33" y="48" width="34" height="36" rx="4" fill="#38BDF8" fillOpacity="0.7" />
+          <line x1="39" y1="40" x2="39" y2="74" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'pillow':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <path d="M 14 26 Q 50 18 86 26 Q 92 50 86 74 Q 50 82 14 74 Q 8 50 14 26 Z" fill={color || '#C4B5FD'} stroke="#1E1B18" strokeWidth="3.5" strokeLinejoin="round" />
+          <path d="M 28 38 Q 50 48 72 38" fill="none" stroke="#7C3AED" strokeWidth="2.5" strokeLinecap="round" opacity="0.5" />
+          <path d="M 26 62 Q 50 56 74 62" fill="none" stroke="#7C3AED" strokeWidth="2.5" strokeLinecap="round" opacity="0.5" />
+        </svg>
+      );
+
+    case 'alarm_clock':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <circle cx="24" cy="24" r="12" fill="#FDE047" stroke="#1E1B18" strokeWidth="3.2" />
+          <circle cx="76" cy="24" r="12" fill="#FDE047" stroke="#1E1B18" strokeWidth="3.2" />
+          <line x1="28" y1="80" x2="18" y2="92" stroke="#1E1B18" strokeWidth="5" strokeLinecap="round" />
+          <line x1="72" y1="80" x2="82" y2="92" stroke="#1E1B18" strokeWidth="5" strokeLinecap="round" />
+          <circle cx="50" cy="54" r="32" fill="#EF4444" stroke="#1E1B18" strokeWidth="3.5" />
+          <circle cx="50" cy="54" r="24" fill="#FFFFFF" stroke="#1E1B18" strokeWidth="2.5" />
+          <line x1="50" y1="54" x2="50" y2="38" stroke="#1E1B18" strokeWidth="3.5" strokeLinecap="round" />
+          <line x1="50" y1="54" x2="62" y2="54" stroke="#1E1B18" strokeWidth="3.5" strokeLinecap="round" />
+          <circle cx="50" cy="54" r="3" fill="#EF4444" />
+          {variant === 'ring' && (
+            <g stroke="#FACC15" strokeWidth="3" strokeLinecap="round">
+              <path d="M 8 18 Q 10 10 18 8" fill="none" />
+              <path d="M 92 18 Q 90 10 82 8" fill="none" />
+            </g>
+          )}
+        </svg>
+      );
+
+    case 'fireplace':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <rect x="10" y="18" width="80" height="72" rx="6" fill="#B91C1C" stroke="#1E1B18" strokeWidth="3.5" />
+          <rect x="6" y="14" width="88" height="10" rx="3" fill="#78350F" stroke="#1E1B18" strokeWidth="3" />
+          <path d="M 26 90 L 26 52 Q 50 32 74 52 L 74 90 Z" fill="#1E1B18" />
+          {variant === 'lit' && (
+            <path d="M 50 46 Q 68 62 60 86 Q 50 92 40 86 Q 32 62 50 46 Z" fill="#F97316" stroke="#FDE047" strokeWidth="2.5" />
+          )}
+          <rect x="30" y="76" width="40" height="10" rx="4" fill="#92400E" stroke="#1E1B18" strokeWidth="2.2" />
+        </svg>
+      );
+
+    case 'log':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <rect x="14" y="38" width="70" height="24" rx="10" fill="#92400E" stroke="#1E1B18" strokeWidth="3.5" />
+          <ellipse cx="80" cy="50" rx="9" ry="12" fill="#D97706" stroke="#1E1B18" strokeWidth="3" />
+          <path d="M 26 48 Q 44 42 62 50" fill="none" stroke="#78350F" strokeWidth="2.5" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'match':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <line x1="20" y1="80" x2="66" y2="34" stroke="#D97706" strokeWidth="8" strokeLinecap="round" />
+          <line x1="20" y1="80" x2="66" y2="34" stroke="#1E1B18" strokeWidth="2.5" strokeLinecap="round" />
+          <circle cx="72" cy="28" r="10" fill="#EF4444" stroke="#1E1B18" strokeWidth="3" />
+          <path d="M 72 10 Q 82 20 72 28 Q 62 20 72 10 Z" fill="#FDE047" stroke="#F97316" strokeWidth="2" />
+        </svg>
+      );
+
+    case 'stool':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <line x1="30" y1="42" x2="22" y2="86" stroke="#78350F" strokeWidth="7" strokeLinecap="round" />
+          <line x1="70" y1="42" x2="78" y2="86" stroke="#78350F" strokeWidth="7" strokeLinecap="round" />
+          <line x1="50" y1="44" x2="50" y2="86" stroke="#92400E" strokeWidth="6" strokeLinecap="round" />
+          <rect x="16" y="28" width="68" height="16" rx="6" fill="#D97706" stroke="#1E1B18" strokeWidth="3.5" />
+        </svg>
+      );
+
+    case 'gate':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <rect x="14" y="24" width="72" height="60" rx="4" fill={variant === 'open' ? '#DCFCE7' : '#A16207'} fillOpacity={variant === 'open' ? 0.45 : 1} stroke="#1E1B18" strokeWidth="3.5" />
+          {variant !== 'open' && (
+            <g stroke="#1E1B18" strokeWidth="3">
+              <line x1="32" y1="24" x2="32" y2="84" />
+              <line x1="50" y1="24" x2="50" y2="84" />
+              <line x1="68" y1="24" x2="68" y2="84" />
+              <line x1="14" y1="54" x2="86" y2="54" />
+              <circle cx="76" cy="54" r="5" fill="#FDE047" />
+            </g>
+          )}
+        </svg>
+      );
+
+    case 'tap':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <path d="M 18 38 L 62 38 Q 76 38 76 52 L 76 60 L 62 60 L 62 50 L 18 50 Z" fill="#94A3B8" stroke="#1E1B18" strokeWidth="3.5" strokeLinejoin="round" />
+          <rect x="34" y="22" width="12" height="16" fill="#64748B" stroke="#1E1B18" strokeWidth="3" />
+          <rect x="24" y="16" width="32" height="8" rx="3" fill={variant === 'off' ? '#4ADE80' : '#EF4444'} stroke="#1E1B18" strokeWidth="3" />
+          {variant !== 'off' && (
+            <path d="M 69 62 Q 74 78 69 88 Q 64 78 69 62 Z" fill="#38BDF8" stroke="#0284C7" strokeWidth="2" />
+          )}
+        </svg>
+      );
+
+    case 'curtain':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <line x1="8" y1="14" x2="92" y2="14" stroke="#78350F" strokeWidth="6" strokeLinecap="round" />
+          <rect x="14" y="16" width={variant === 'closed' ? 72 : 24} height="74" rx="4" fill={color || '#EC4899'} stroke="#1E1B18" strokeWidth="3.2" />
+          {variant !== 'closed' && (
+            <rect x="62" y="16" width="24" height="74" rx="4" fill={color || '#EC4899'} stroke="#1E1B18" strokeWidth="3.2" />
+          )}
+          <line x1="34" y1="18" x2="34" y2="88" stroke="#BE185D" strokeWidth="2" opacity="0.5" />
+          <line x1="66" y1="18" x2="66" y2="88" stroke="#BE185D" strokeWidth="2" opacity="0.5" />
+        </svg>
+      );
+
+    case 'bush':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <path d="M 16 74 Q 8 52 26 42 Q 36 20 58 30 Q 80 22 84 48 Q 96 62 82 76 Z" fill="#22C55E" stroke="#1E1B18" strokeWidth="3.5" strokeLinejoin="round" />
+          <circle cx="36" cy="56" r="4" fill="#EF4444" />
+          <circle cx="62" cy="48" r="4" fill="#EF4444" />
+          <circle cx="70" cy="64" r="4" fill="#EF4444" />
+        </svg>
+      );
+
+    case 'bridge_plank':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <rect x="10" y="34" width="80" height="32" rx="6" fill={color || '#D97706'} stroke="#1E1B18" strokeWidth="3.5" />
+          <line x1="20" y1="45" x2="80" y2="45" stroke="#92400E" strokeWidth="2.5" />
+          <line x1="20" y1="55" x2="80" y2="55" stroke="#92400E" strokeWidth="2.5" />
+          <circle cx="18" cy="50" r="2.8" fill="#1E1B18" />
+          <circle cx="82" cy="50" r="2.8" fill="#1E1B18" />
+        </svg>
+      );
+
+    case 'diary':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <rect x="18" y="14" width="64" height="72" rx="7" fill={color || '#F472B6'} stroke="#1E1B18" strokeWidth="3.5" />
+          <rect x="18" y="14" width="12" height="72" rx="3" fill="#DB2777" stroke="#1E1B18" strokeWidth="3" />
+          <rect x="40" y="28" width="30" height="18" rx="3" fill="#FFFDF7" stroke="#1E1B18" strokeWidth="2.5" />
+          <rect x="68" y="46" width="18" height="12" rx="3" fill="#FDE047" stroke="#1E1B18" strokeWidth="2.5" />
+        </svg>
+      );
+
+    case 'photo':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <rect x="16" y="18" width="68" height="64" rx="5" fill="#FFFFFF" stroke="#1E1B18" strokeWidth="3.5" />
+          <rect x="24" y="26" width="52" height="38" fill="#BAE6FD" stroke="#1E1B18" strokeWidth="2.2" />
+          <circle cx="62" cy="36" r="6" fill="#FDE047" />
+          <polygon points="24,64 42,44 58,64" fill="#4ADE80" />
+          <polygon points="46,64 62,48 76,64" fill="#22C55E" />
+        </svg>
+      );
+
+    case 'bag':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <path d="M 36 28 Q 50 10 64 28" fill="none" stroke="#1E1B18" strokeWidth="5" strokeLinecap="round" />
+          <rect x="18" y="28" width="64" height="58" rx="14" fill={color || '#F97316'} stroke="#1E1B18" strokeWidth="3.5" />
+          <rect x="28" y="54" width="44" height="22" rx="6" fill="#FB923C" stroke="#1E1B18" strokeWidth="2.5" />
+          <rect x="44" y="42" width="12" height="8" rx="2" fill="#FDE047" stroke="#1E1B18" strokeWidth="2" />
+        </svg>
+      );
+
+    case 'lid':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <circle cx="50" cy="28" r="8" fill="#CBD5E1" stroke="#1E1B18" strokeWidth="3" />
+          <path d="M 10 64 Q 50 20 90 64 Z" fill="#E0F2FE" fillOpacity="0.8" stroke="#1E1B18" strokeWidth="3.5" strokeLinejoin="round" />
+          <line x1="8" y1="64" x2="92" y2="64" stroke="#1E1B18" strokeWidth="4" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'fishing_line':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <line x1="14" y1="84" x2="72" y2="20" stroke="#78350F" strokeWidth="6" strokeLinecap="round" />
+          <path d="M 72 20 Q 86 42 66 52 Q 48 60 66 74 Q 78 82 64 88" fill="none" stroke="#1E1B18" strokeWidth="3" strokeLinecap="round" strokeDasharray={variant === 'fixed' ? '0' : '4 3'} />
+          <path d="M 64 82 Q 64 94 74 88" fill="none" stroke="#475569" strokeWidth="3.5" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'oxygen_tank':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <rect x="44" y="12" width="12" height="12" rx="2" fill="#64748B" stroke="#1E1B18" strokeWidth="3" />
+          <rect x="30" y="24" width="40" height="62" rx="18" fill="#38BDF8" stroke="#1E1B18" strokeWidth="3.5" />
+          <text x="50" y="62" textAnchor="middle" fontSize="20" fontWeight="bold" fill="#FFFFFF" stroke="#1E1B18" strokeWidth="1">O2</text>
+        </svg>
+      );
+
+    case 'robot':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <line x1="50" y1="10" x2="50" y2="22" stroke="#1E1B18" strokeWidth="3.5" />
+          <circle cx="50" cy="10" r="5" fill={variant === 'fixed' ? '#4ADE80' : '#EF4444'} stroke="#1E1B18" strokeWidth="2.5" />
+          <rect x="24" y="22" width="52" height="34" rx="8" fill="#CBD5E1" stroke="#1E1B18" strokeWidth="3.5" />
+          <circle cx="39" cy="37" r="6" fill={variant === 'fixed' ? '#4ADE80' : '#FFFFFF'} stroke="#1E1B18" strokeWidth="2.5" />
+          <circle cx="61" cy="37" r="6" fill={variant === 'fixed' ? '#4ADE80' : '#FFFFFF'} stroke="#1E1B18" strokeWidth="2.5" />
+          <rect x="38" y="48" width="24" height="4" rx="2" fill="#1E1B18" />
+          <rect x="28" y="58" width="44" height="30" rx="6" fill="#94A3B8" stroke="#1E1B18" strokeWidth="3.5" />
+          <rect x="42" y="66" width="16" height="14" rx="3" fill={variant === 'fixed' ? '#FDE047' : '#1E1B18'} stroke="#1E1B18" strokeWidth="2" />
+        </svg>
+      );
+
+    case 'phone':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <rect x="22" y="34" width="56" height="46" rx="10" fill={color || '#EF4444'} stroke="#1E1B18" strokeWidth="3.5" />
+          <path d="M 16 32 Q 50 10 84 32 L 76 42 Q 50 26 24 42 Z" fill="#B91C1C" stroke="#1E1B18" strokeWidth="3.5" strokeLinejoin="round" />
+          <circle cx="50" cy="58" r="14" fill="#FFFDF7" stroke="#1E1B18" strokeWidth="2.5" />
+          <circle cx="50" cy="58" r="5" fill="#1E1B18" />
+        </svg>
+      );
+
+    case 'cable':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <path d="M 18 76 Q 36 30 56 62 Q 72 82 82 32" fill="none" stroke="#1E1B18" strokeWidth="6" strokeLinecap="round" />
+          <rect x="74" y="16" width="16" height="16" rx="3" fill="#FDE047" stroke="#1E1B18" strokeWidth="3" />
+          <rect x="10" y="72" width="16" height="14" rx="3" fill="#64748B" stroke="#1E1B18" strokeWidth="3" />
+        </svg>
+      );
+
+    case 'ring':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <circle cx="50" cy="60" r="24" fill="none" stroke="#F59E0B" strokeWidth="9" />
+          <circle cx="50" cy="60" r="24" fill="none" stroke="#1E1B18" strokeWidth="2.5" />
+          <polygon points="50,14 66,28 50,42 34,28" fill="#38BDF8" stroke="#1E1B18" strokeWidth="3" strokeLinejoin="round" />
+        </svg>
+      );
+
+    case 'penguin':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <ellipse cx="50" cy="56" rx="28" ry="34" fill="#1E293B" stroke="#1E1B18" strokeWidth="3.5" />
+          <ellipse cx="50" cy="60" rx="18" ry="26" fill="#FFFFFF" />
+          <circle cx="42" cy="40" r="4" fill="#1E1B18" />
+          <circle cx="58" cy="40" r="4" fill="#1E1B18" />
+          <polygon points="50,44 43,52 57,52" fill="#F97316" stroke="#1E1B18" strokeWidth="2" />
+          <ellipse cx="38" cy="88" rx="9" ry="5" fill="#F97316" stroke="#1E1B18" strokeWidth="2.5" />
+          <ellipse cx="62" cy="88" rx="9" ry="5" fill="#F97316" stroke="#1E1B18" strokeWidth="2.5" />
+        </svg>
+      );
+
+    case 'tv':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <line x1="36" y1="12" x2="50" y2="28" stroke="#1E1B18" strokeWidth="3" strokeLinecap="round" />
+          <line x1="64" y1="12" x2="50" y2="28" stroke="#1E1B18" strokeWidth="3" strokeLinecap="round" />
+          <rect x="12" y="28" width="76" height="54" rx="8" fill="#475569" stroke="#1E1B18" strokeWidth="3.5" />
+          <rect x="20" y="36" width="52" height="38" rx="4" fill={variant === 'on' ? '#38BDF8' : '#0F172A'} stroke="#1E1B18" strokeWidth="2.5" />
+          <circle cx="79" cy="46" r="4" fill="#FDE047" />
+          <circle cx="79" cy="60" r="4" fill="#94A3B8" />
+        </svg>
+      );
+
+    case 'giant':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <circle cx="50" cy="48" r="34" fill="#FDE68A" stroke="#1E1B18" strokeWidth="3.5" />
+          <path d="M 22 36 Q 50 10 78 36" fill="#92400E" stroke="#1E1B18" strokeWidth="3" />
+          {variant === 'awake' ? (
+            <>
+              <circle cx="37" cy="46" r="4.5" fill="#1E1B18" />
+              <circle cx="63" cy="46" r="4.5" fill="#1E1B18" />
+              <path d="M 38 64 Q 50 74 62 64" fill="none" stroke="#1E1B18" strokeWidth="3.5" strokeLinecap="round" />
+            </>
+          ) : (
+            <>
+              <path d="M 30 48 Q 37 54 44 48" fill="none" stroke="#1E1B18" strokeWidth="3.5" strokeLinecap="round" />
+              <path d="M 56 48 Q 63 54 70 48" fill="none" stroke="#1E1B18" strokeWidth="3.5" strokeLinecap="round" />
+              <text x="68" y="24" fontSize="16" fontWeight="bold" fill="#1E1B18">Zzz</text>
+            </>
+          )}
+        </svg>
+      );
+
+    case 'spaceship':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <path d="M 50 10 Q 72 34 72 68 L 28 68 Q 28 34 50 10 Z" fill="#E2E8F0" stroke="#1E1B18" strokeWidth="3.5" strokeLinejoin="round" />
+          <polygon points="28,52 14,76 28,68" fill="#EF4444" stroke="#1E1B18" strokeWidth="3" strokeLinejoin="round" />
+          <polygon points="72,52 86,76 72,68" fill="#EF4444" stroke="#1E1B18" strokeWidth="3" strokeLinejoin="round" />
+          <circle cx="50" cy="42" r="10" fill={variant === 'fixed' ? '#4ADE80' : '#38BDF8'} stroke="#1E1B18" strokeWidth="3" />
+          <path d="M 38 68 L 50 92 L 62 68 Z" fill="#F97316" stroke="#1E1B18" strokeWidth="2.5" />
+        </svg>
+      );
+
+    case 'train':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <rect x="20" y="28" width="60" height="44" rx="8" fill="#2563EB" stroke="#1E1B18" strokeWidth="3.5" />
+          <rect x="28" y="36" width="44" height="20" rx="3" fill="#BAE6FD" stroke="#1E1B18" strokeWidth="2.5" />
+          <circle cx="34" cy="64" r="5" fill="#FDE047" stroke="#1E1B18" strokeWidth="2" />
+          <circle cx="66" cy="64" r="5" fill="#FDE047" stroke="#1E1B18" strokeWidth="2" />
+          <circle cx="32" cy="78" r="8" fill="#475569" stroke="#1E1B18" strokeWidth="3" />
+          <circle cx="68" cy="78" r="8" fill="#475569" stroke="#1E1B18" strokeWidth="3" />
+        </svg>
+      );
+
+    case 'brake_lever':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <rect x="24" y="68" width="52" height="16" rx="5" fill="#64748B" stroke="#1E1B18" strokeWidth="3.5" />
+          <line x1="50" y1="68" x2={variant === 'pulled' ? 76 : 36} y2="26" stroke="#1E1B18" strokeWidth="7" strokeLinecap="round" />
+          <circle cx={variant === 'pulled' ? 76 : 36} cy="24" r="12" fill="#EF4444" stroke="#1E1B18" strokeWidth="3.2" />
+        </svg>
+      );
+
+    case 'vase_piece':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <polygon points="24,22 76,22 68,78 32,78" fill={color || '#93C5FD'} stroke="#1E1B18" strokeWidth="3.5" strokeLinejoin="round" />
+          <path d="M 38 44 Q 50 56 62 44" fill="none" stroke="#1D4ED8" strokeWidth="3" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'rake':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <line x1="22" y1="84" x2="68" y2="28" stroke="#92400E" strokeWidth="7" strokeLinecap="round" />
+          <path d="M 52 14 L 86 42" stroke="#475569" strokeWidth="6" strokeLinecap="round" />
+          <line x1="58" y1="20" x2="50" y2="30" stroke="#1E1B18" strokeWidth="3.5" strokeLinecap="round" />
+          <line x1="68" y1="28" x2="60" y2="38" stroke="#1E1B18" strokeWidth="3.5" strokeLinecap="round" />
+          <line x1="78" y1="36" x2="70" y2="46" stroke="#1E1B18" strokeWidth="3.5" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'suitcase':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <path d="M 36 28 L 36 18 Q 50 14 64 18 L 64 28" fill="none" stroke="#1E1B18" strokeWidth="4.5" />
+          <rect x="14" y="28" width="72" height="54" rx="10" fill={color || '#0EA5E9'} stroke="#1E1B18" strokeWidth="3.5" />
+          <rect x="30" y="28" width="8" height="54" fill="#FDE047" stroke="#1E1B18" strokeWidth="2.5" />
+          <rect x="62" y="28" width="8" height="54" fill="#FDE047" stroke="#1E1B18" strokeWidth="2.5" />
+        </svg>
+      );
+
+    case 'passport':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <rect x="24" y="14" width="52" height="72" rx="6" fill="#1D4ED8" stroke="#1E1B18" strokeWidth="3.5" />
+          <circle cx="50" cy="44" r="14" fill="none" stroke="#FDE047" strokeWidth="2.5" />
+          <ellipse cx="50" cy="44" rx="7" ry="14" fill="none" stroke="#FDE047" strokeWidth="2" />
+          <line x1="36" y1="44" x2="64" y2="44" stroke="#FDE047" strokeWidth="2" />
+          <line x1="36" y1="68" x2="64" y2="68" stroke="#FDE047" strokeWidth="3" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'bookshelf':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <rect x="14" y="10" width="72" height="80" rx="4" fill="#78350F" stroke="#1E1B18" strokeWidth="3.5" />
+          <rect x="20" y="18" width="60" height="28" fill="#451A03" />
+          <rect x="20" y="54" width="60" height="28" fill="#451A03" />
+          <rect x="24" y="22" width="12" height="24" fill="#EF4444" stroke="#1E1B18" strokeWidth="2" />
+          <rect x="38" y="24" width="12" height="22" fill="#3B82F6" stroke="#1E1B18" strokeWidth="2" />
+          <rect x="52" y="20" width="12" height="26" fill="#22C55E" stroke="#1E1B18" strokeWidth="2" />
+          <rect x="26" y="58" width="14" height="24" fill="#FDE047" stroke="#1E1B18" strokeWidth="2" />
+          <rect x="44" y="56" width="14" height="26" fill="#A855F7" stroke="#1E1B18" strokeWidth="2" />
+        </svg>
+      );
+
+    case 'shelter':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <polygon points="50,14 10,46 90,46" fill="#EF4444" stroke="#1E1B18" strokeWidth="3.5" strokeLinejoin="round" />
+          <line x1="20" y1="46" x2="20" y2="88" stroke="#78350F" strokeWidth="7" />
+          <line x1="80" y1="46" x2="80" y2="88" stroke="#78350F" strokeWidth="7" />
+          <rect x="16" y="84" width="68" height="6" rx="2" fill="#92400E" />
+        </svg>
+      );
+
+    case 'jewellery_box':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <rect x="16" y="42" width="68" height="42" rx="8" fill="#EC4899" stroke="#1E1B18" strokeWidth="3.5" />
+          <path d="M 14 42 Q 50 20 86 42 Z" fill="#F472B6" stroke="#1E1B18" strokeWidth="3.5" />
+          <rect x="44" y="38" width="12" height="12" rx="2" fill="#FDE047" stroke="#1E1B18" strokeWidth="2.5" />
+        </svg>
+      );
+
+    case 'footprint':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <ellipse cx="50" cy="60" rx="18" ry="15" fill={color || '#78350F'} stroke="#1E1B18" strokeWidth="2.5" />
+          <circle cx="30" cy="38" r="7" fill={color || '#78350F'} stroke="#1E1B18" strokeWidth="2" />
+          <circle cx="44" cy="28" r="7" fill={color || '#78350F'} stroke="#1E1B18" strokeWidth="2" />
+          <circle cx="58" cy="28" r="7" fill={color || '#78350F'} stroke="#1E1B18" strokeWidth="2" />
+          <circle cx="70" cy="39" r="7" fill={color || '#78350F'} stroke="#1E1B18" strokeWidth="2" />
+        </svg>
+      );
+
+    case 'boy':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <circle cx="50" cy="38" r="22" fill="#FDE68A" stroke="#1E1B18" strokeWidth="3.5" />
+          <path d="M 28 32 Q 50 8 72 32" fill="#451A03" stroke="#1E1B18" strokeWidth="3" />
+          <circle cx="42" cy="38" r="3" fill="#1E1B18" />
+          <circle cx="58" cy="38" r="3" fill="#1E1B18" />
+          <path d="M 42 49 Q 50 55 58 49" fill="none" stroke="#1E1B18" strokeWidth="2.5" strokeLinecap="round" />
+          <rect x="30" y="60" width="40" height="28" rx="10" fill={color || '#3B82F6'} stroke="#1E1B18" strokeWidth="3.5" />
+          {variant === 'icing' && <circle cx="64" cy="72" r="7" fill="#FFFFFF" stroke="#EC4899" strokeWidth="2.5" />}
+        </svg>
+      );
+
+    case 'girl':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <circle cx="28" cy="34" r="10" fill="#78350F" stroke="#1E1B18" strokeWidth="2.5" />
+          <circle cx="72" cy="34" r="10" fill="#78350F" stroke="#1E1B18" strokeWidth="2.5" />
+          <circle cx="50" cy="38" r="22" fill="#FDE68A" stroke="#1E1B18" strokeWidth="3.5" />
+          <path d="M 28 32 Q 50 10 72 32" fill="#78350F" stroke="#1E1B18" strokeWidth="3" />
+          <circle cx="42" cy="38" r="3" fill="#1E1B18" />
+          <circle cx="58" cy="38" r="3" fill="#1E1B18" />
+          <path d="M 42 49 Q 50 55 58 49" fill="none" stroke="#1E1B18" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M 28 88 L 38 60 L 62 60 L 72 88 Z" fill={color || '#EC4899'} stroke="#1E1B18" strokeWidth="3.5" strokeLinejoin="round" />
+          {variant === 'icing' && <circle cx="34" cy="74" r="7" fill="#FFFFFF" stroke="#EC4899" strokeWidth="2.5" />}
+        </svg>
+      );
+
+    case 'chef':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <path d="M 28 34 Q 20 14 40 16 Q 50 4 60 16 Q 80 14 72 34 Z" fill="#FFFFFF" stroke="#1E1B18" strokeWidth="3" />
+          <circle cx="50" cy="46" r="18" fill="#FDE68A" stroke="#1E1B18" strokeWidth="3" />
+          <circle cx="43" cy="45" r="2.8" fill="#1E1B18" />
+          <circle cx="57" cy="45" r="2.8" fill="#1E1B18" />
+          <path d="M 42 54 Q 50 58 58 54" fill="none" stroke="#1E1B18" strokeWidth="2.5" strokeLinecap="round" />
+          <rect x="30" y="64" width="40" height="24" rx="8" fill="#FFFFFF" stroke="#1E1B18" strokeWidth="3" />
+        </svg>
+      );
+
+    case 'puzzle_piece':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <path d="M 20 28 H 42 Q 42 14 50 14 Q 58 14 58 28 H 80 V 48 Q 92 48 92 56 Q 92 64 80 64 V 84 H 20 Z" fill={color || '#FACC15'} stroke="#1E1B18" strokeWidth="3.5" strokeLinejoin="round" />
+        </svg>
+      );
+
+    case 'picture_frame':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <rect x="14" y="14" width="72" height="72" rx="6" fill="#B45309" stroke="#1E1B18" strokeWidth="3.5" />
+          <rect x="24" y="24" width="52" height="52" fill={variant === 'missing' ? '#E2E8F0' : '#BAE6FD'} stroke="#1E1B18" strokeWidth="2.5" />
+          {variant === 'missing' && (
+            <text x="50" y="57" textAnchor="middle" fontSize="26" fontWeight="bold" fill="#64748B">?</text>
+          )}
+        </svg>
+      );
+
+    case 'weight':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <circle cx="50" cy="24" r="10" fill="none" stroke="#1E1B18" strokeWidth="5" />
+          <path d="M 24 34 H 76 L 84 82 H 16 Z" fill="#334155" stroke="#1E1B18" strokeWidth="3.5" strokeLinejoin="round" />
+          <text x="50" y="66" textAnchor="middle" fontSize="18" fontWeight="bold" fill="#FFFFFF">10kg</text>
+        </svg>
+      );
+
+    case 'map_scroll':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <rect x="16" y="22" width="68" height="56" rx="8" fill="#FEF3C7" stroke="#1E1B18" strokeWidth="3.5" />
+          <path d="M 28 60 Q 46 36 68 48" fill="none" stroke="#92400E" strokeWidth="3" strokeDasharray="5 4" />
+          <text x="68" y="54" textAnchor="middle" fontSize="20" fontWeight="bold" fill="#DC2626">X</text>
+        </svg>
+      );
+
+    case 'painting':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <rect x="14" y="16" width="72" height="68" rx="4" fill="#FDE047" stroke="#1E1B18" strokeWidth="3.5" />
+          <rect x="24" y="26" width="52" height="48" fill="#FFFDF7" stroke="#1E1B18" strokeWidth="2.5" />
+          <circle cx={variant === 'real' ? 38 : 62} cy="40" r="7" fill="#F59E0B" />
+          <polygon points="24,74 44,50 60,74" fill="#3B82F6" />
+          {variant === 'fake' && (
+            <line x1="26" y1="28" x2="74" y2="72" stroke="#EF4444" strokeWidth="2.5" strokeDasharray="3 3" />
+          )}
+        </svg>
+      );
+
+    case 'safe_box':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <rect x="16" y="18" width="68" height="64" rx="8" fill="#64748B" stroke="#1E1B18" strokeWidth="3.5" />
+          <rect x="24" y="26" width="52" height="48" rx="4" fill="#94A3B8" stroke="#1E1B18" strokeWidth="2.5" />
+          <circle cx="50" cy="50" r="14" fill="#E2E8F0" stroke="#1E1B18" strokeWidth="3" />
+          <line x1="50" y1="36" x2="50" y2="50" stroke="#1E1B18" strokeWidth="3" />
+        </svg>
+      );
+
+    case 'plank_gap':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <rect x="8" y="34" width="84" height="32" rx="6" fill="#E0F2FE" stroke="#0284C7" strokeWidth="3" strokeDasharray="6 4" />
+          <text x="50" y="56" textAnchor="middle" fontSize="14" fontWeight="bold" fill="#0369A1">GAP</text>
+        </svg>
+      );
+
+    case 'river':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <rect x="10" y="18" width="80" height="64" rx="14" fill="#38BDF8" stroke="#1E1B18" strokeWidth="3" />
+          <path d="M 20 38 Q 36 30 50 38 T 80 38" fill="none" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" />
+          <path d="M 20 62 Q 36 54 50 62 T 80 62" fill="none" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'bowl_water':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <path d="M 14 40 Q 14 84 50 84 Q 86 84 86 40 Z" fill="#BAE6FD" stroke="#1E1B18" strokeWidth="3.5" />
+          <ellipse cx="50" cy="40" rx="36" ry="10" fill="#38BDF8" stroke="#1E1B18" strokeWidth="3" />
+        </svg>
+      );
+
+    case 'icing_clue':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="22" fill="#FFFFFF" stroke="#EC4899" strokeWidth="3.5" />
+        </svg>
+      );
+
+    case 'duck_toy':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <ellipse cx="50" cy="60" rx="28" ry="20" fill="#FDE047" stroke="#1E1B18" strokeWidth="3.5" />
+          <circle cx="64" cy="36" r="14" fill="#FDE047" stroke="#1E1B18" strokeWidth="3.5" />
+          <polygon points="76,34 90,38 76,42" fill="#F97316" stroke="#1E1B18" strokeWidth="2.5" />
+          <circle cx="68" cy="33" r="2.8" fill="#1E1B18" />
+        </svg>
+      );
+
+    case 'buoy':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="32" fill="#EF4444" stroke="#1E1B18" strokeWidth="3.5" />
+          <circle cx="50" cy="50" r="15" fill="#FFFFFF" stroke="#1E1B18" strokeWidth="3" />
+          <rect x="44" y="18" width="12" height="17" fill="#FFFFFF" />
+          <rect x="44" y="65" width="12" height="17" fill="#FFFFFF" />
+        </svg>
+      );
+
+    case 'clock':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="38" fill="#FFFDF7" stroke="#1E1B18" strokeWidth="4" />
+          <circle cx="50" cy="50" r="32" fill="none" stroke="#CBD5E1" strokeWidth="2" />
+          <line x1="50" y1="50" x2="50" y2="28" stroke="#1E1B18" strokeWidth="4" strokeLinecap="round" />
+          <line x1="50" y1="50" x2="66" y2="56" stroke="#EF4444" strokeWidth="3.5" strokeLinecap="round" />
+          <circle cx="50" cy="50" r="4" fill="#1E1B18" />
+        </svg>
+      );
+
+    case 'shape_circle':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="36" fill={color || '#FACC15'} stroke="#1E1B18" strokeWidth="4" />
+        </svg>
+      );
+
+    case 'arrow':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <path d="M 14 38 H 54 V 20 L 88 50 L 54 80 V 62 H 14 Z" fill={color || '#38BDF8'} stroke="#1E1B18" strokeWidth="3.5" strokeLinejoin="round" />
+          {text && (
+            <text x="44" y="57" textAnchor="middle" fontSize="22" fontWeight="bold" fill="#1E1B18">{text}</text>
+          )}
+        </svg>
+      );
+
+    case 'mirror':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <rect x="44" y="66" width="12" height="24" rx="4" fill="#B45309" stroke="#1E1B18" strokeWidth="3" />
+          <ellipse cx="50" cy="40" rx="26" ry="30" fill="#FDE047" stroke="#1E1B18" strokeWidth="3.5" />
+          <ellipse cx="50" cy="40" rx="19" ry="23" fill="#E0F2FE" stroke="#1E1B18" strokeWidth="2.5" />
+          <line x1="39" y1="28" x2="49" y2="20" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" />
+          <line x1="38" y1="38" x2="54" y2="25" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'bell':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <circle cx="50" cy="18" r="6" fill="#F59E0B" stroke="#1E1B18" strokeWidth="3" />
+          <path d="M 28 70 Q 28 24 50 24 Q 72 24 72 70 L 82 78 H 18 Z" fill={color || '#FACC15'} stroke="#1E1B18" strokeWidth="3.5" strokeLinejoin="round" />
+          <circle cx="50" cy="82" r="8" fill="#B45309" stroke="#1E1B18" strokeWidth="3" />
+        </svg>
+      );
+
     default:
       return (
         <svg width={s} height={s} viewBox="0 0 100 100">

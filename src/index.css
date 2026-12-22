@@ -51,7 +51,7 @@
     radial-gradient(ellipse at 50% 35%, rgba(255, 238, 210, 0.45), rgba(168, 118, 66, 0.35));
 }
 
-/* Notebook paper ruled lines */
+/* Notebook paper ruled lines (default Cream theme) */
 .notebook-paper {
   background-color: #fffdf7;
   background-image: repeating-linear-gradient(
@@ -62,6 +62,94 @@
     rgba(96, 165, 250, 0.25) 32.5px
   );
   background-position: 0 18px;
+  color: #1e1b18;
+  transition: background-color 0.25s ease, color 0.2s ease;
+}
+
+/* Grid graph-paper sketchbook theme */
+[data-paper-theme='grid'] .notebook-paper {
+  background-color: #f6fbf6;
+  background-image:
+    linear-gradient(to right, rgba(34, 197, 94, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(34, 197, 94, 0.16) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: 0 0;
+}
+[data-paper-theme='grid'] .wood-desk-bg {
+  background-color: #b7c9b3;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(45, 84, 52, 0.06) 0px, rgba(45, 84, 52, 0.06) 3px, transparent 3px, transparent 20px),
+    radial-gradient(ellipse at 50% 35%, rgba(232, 246, 232, 0.5), rgba(92, 128, 96, 0.35));
+}
+
+/* Blueprint drafting theme */
+[data-paper-theme='blueprint'] .notebook-paper {
+  background-color: #1e3a8a;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.22) 1px, transparent 1px);
+  background-size: 16px 16px, 16px 16px, 80px 80px, 80px 80px;
+  background-position: 0 0;
+}
+[data-paper-theme='blueprint'] .wood-desk-bg {
+  background-color: #0f172a;
+  background-image: radial-gradient(ellipse at 50% 30%, rgba(30, 64, 175, 0.45), rgba(15, 23, 42, 0.95));
+}
+[data-paper-theme='blueprint'] .paper-layer-back {
+  background-color: #172554;
+}
+[data-paper-theme='blueprint'] .paper-layer-mid {
+  background-color: #1e40af;
+}
+[data-paper-theme='blueprint'] .paper-margin-line {
+  background-color: rgba(147, 197, 253, 0.7);
+}
+[data-paper-theme='blueprint'] .notebook-canvas-surface {
+  background-color: rgba(255, 253, 247, 0.94);
+  border-radius: 18px;
+  border: 2.5px solid #0f172a;
+}
+[data-paper-theme='blueprint'] .theme-ink-heading {
+  color: #f8fafc;
+  text-shadow: 0 2px 0 rgba(15, 23, 42, 0.7);
+}
+[data-paper-theme='blueprint'] .theme-ink-muted {
+  color: #dbeafe;
+}
+
+/* Night dot-grid theme */
+[data-paper-theme='night'] .notebook-paper {
+  background-color: #1c1917;
+  background-image: radial-gradient(rgba(253, 224, 71, 0.2) 1.4px, transparent 1.4px);
+  background-size: 22px 22px;
+  background-position: 8px 8px;
+}
+[data-paper-theme='night'] .wood-desk-bg {
+  background-color: #0c0a09;
+  background-image: radial-gradient(ellipse at 50% 30%, rgba(68, 64, 60, 0.4), rgba(12, 10, 9, 0.98));
+}
+[data-paper-theme='night'] .paper-layer-back {
+  background-color: #292524;
+}
+[data-paper-theme='night'] .paper-layer-mid {
+  background-color: #44403c;
+}
+[data-paper-theme='night'] .paper-margin-line {
+  background-color: rgba(251, 191, 36, 0.55);
+}
+[data-paper-theme='night'] .notebook-canvas-surface {
+  background-color: rgba(255, 253, 247, 0.95);
+  border-radius: 18px;
+  border: 2.5px solid #44403c;
+}
+[data-paper-theme='night'] .theme-ink-heading {
+  color: #fef3c7;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.7);
+}
+[data-paper-theme='night'] .theme-ink-muted {
+  color: #fde68a;
 }
 
 /* Hand-drawn tactile button styles */
