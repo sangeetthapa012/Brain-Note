@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BrainNote: Sketchbook Quiz</string>
+    <string name="offline_title">Connect to WiFi or Mobile Data</string>
+    <string name="offline_message">An active internet connection is required to load the game.</string>
+    <string name="error_title">Could Not Load Game</string>
+    <string name="error_message">Something went wrong while loading. Please try again.</string>
+    <string name="retry">Retry</string>
+    <string name="external_link_error">No app found to open this link.</string>
+</resources>

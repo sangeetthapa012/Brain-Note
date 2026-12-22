@@ -1,0 +1,16 @@
+# Copy this file to android/local.properties and fill in your local values.
+# NEVER commit local.properties to version control.
+
+# Android SDK path (Android Studio sets this automatically)
+# sdk.dir=/path/to/Android/sdk
+
+# Unity Ads Configuration (native BuildConfig)
+UNITY_GAME_ID=800541140
+UNITY_TEST_MODE=true
+UNITY_BANNER_PLACEMENT=BP_Banner_Android
+UNITY_INTERSTITIAL_PLACEMENT=BP_Interstitial_Android
+UNITY_REWARDED_PLACEMENT=BP_Rewarded_Android
+
+# Optional: Leave empty to load bundled dist/ from app/src/main/assets/web/
+# Or set an HTTPS URL if you prefer loading the live hosted web build.
+GAME_URL=

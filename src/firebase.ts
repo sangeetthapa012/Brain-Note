@@ -1,11 +1,26 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
-import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
+import { doc, getDocFromServer, initializeFirestore } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
+
+const hasValidConfig = Boolean(
+  firebaseConfig.projectId &&
+    firebaseConfig.apiKey &&
+    firebaseConfig.firestoreDatabaseId
+);
 
 const app = initializeApp(firebaseConfig);
 
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+export const db = initializeFirestore(
+  app,
+  {
+    experimentalAutoDetectLongPolling: true,
+    experimentalLongPollingOptions: {
+      timeoutSeconds: 25,
+    },
+  },
+  firebaseConfig.firestoreDatabaseId
+);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 
@@ -61,13 +76,43 @@ export function handleFirestoreError(
   throw new Error(JSON.stringify(errInfo));
 }
 
+let connectionCheckInFlight = false;
+let onlineRetryRegistered = false;
+
+function scheduleOnlineRetry() {
+  if (onlineRetryRegistered || typeof window === 'undefined') return;
+  onlineRetryRegistered = true;
+  window.addEventListener(
+    'online',
+    () => {
+      onlineRetryRegistered = false;
+      void testConnection();
+    },
+    { once: true }
+  );
+}
+
 async function testConnection() {
+  if (!hasValidConfig) {
+    console.error('Please check your Firebase configuration.');
+    return;
+  }
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    scheduleOnlineRetry();
+    return;
+  }
+  if (connectionCheckInFlight) return;
+  connectionCheckInFlight = true;
+
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
   } catch (error) {
     if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Please check your Firebase configuration.');
+      // Transient connectivity timeout: keep app working offline and retry when back online
+      scheduleOnlineRetry();
     }
+  } finally {
+    connectionCheckInFlight = false;
   }
 }
 

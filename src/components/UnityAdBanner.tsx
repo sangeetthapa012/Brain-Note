@@ -31,7 +31,11 @@ export const UnityAdBanner: React.FC<UnityAdBannerProps> = ({ adsDisabled }) => 
     };
   }, [shouldShow]);
 
-  if (!shouldShow) return null;
+  const nativeBannerManaged =
+    typeof window !== 'undefined' &&
+    Boolean(window.UnityAdsBridge?.isNativeBannerManaged?.());
+
+  if (!shouldShow || nativeBannerManaged) return null;
 
   return (
     <div

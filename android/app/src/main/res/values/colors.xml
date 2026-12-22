@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="notebook_cream">#FFFDF7</color>
+    <color name="studio_charcoal">#1B1E21</color>
+    <color name="ink_dark">#1E1B18</color>
+    <color name="ink_muted">#475569</color>
+    <color name="accent_yellow">#FDE047</color>
+    <color name="ic_launcher_background">#FFFDF7</color>
+</resources>

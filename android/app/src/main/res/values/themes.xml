@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.BrainNote" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/accent_yellow</item>
+        <item name="colorOnPrimary">@color/ink_dark</item>
+        <item name="android:windowBackground">@color/studio_charcoal</item>
+        <item name="android:statusBarColor">@color/studio_charcoal</item>
+        <item name="android:navigationBarColor">@color/notebook_cream</item>
+    </style>
+
+    <style name="Theme.BrainNote.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/studio_charcoal</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.BrainNote</item>
+    </style>
+</resources>

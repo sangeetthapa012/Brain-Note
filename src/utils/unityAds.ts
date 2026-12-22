@@ -8,7 +8,7 @@ export const UNITY_PLACEMENTS = {
   banner: (import.meta.env.VITE_UNITY_BANNER_PLACEMENT || 'BP_Banner_Android').trim(),
 } as const;
 
-const UNITY_GAME_ID = (import.meta.env.VITE_UNITY_GAME_ID || '').trim();
+const UNITY_GAME_ID = (import.meta.env.VITE_UNITY_GAME_ID || '800541140').trim();
 const UNITY_TEST_MODE = import.meta.env.VITE_UNITY_TEST_MODE === 'true';
 
 export interface UnityAdsNativeBridge {
@@ -29,6 +29,8 @@ export interface UnityAdsNativeBridge {
   hideBanner?: () => void;
   HideBanner?: () => void;
   isInitialized?: () => boolean;
+  isNativeBannerManaged?: () => boolean;
+  getAdsStatusJson?: () => string;
 }
 
 interface CapacitorUnityAdsPlugin {

@@ -124,6 +124,47 @@ export default function App() {
     initUnityAds();
   }, [splashDone]);
 
+  // Handle Android hardware / gesture back button cleanly from native WebView
+  const modalRef = useRef(modal);
+  const screenRef = useRef(screen);
+  const activeDailyDateRef = useRef(activeDailyDate);
+  const splashDoneRef = useRef(splashDone);
+  modalRef.current = modal;
+  screenRef.current = screen;
+  activeDailyDateRef.current = activeDailyDate;
+  splashDoneRef.current = splashDone;
+
+  useEffect(() => {
+    const win = window as Window & { handleAndroidBack?: () => boolean };
+    win.handleAndroidBack = () => {
+      if (!splashDoneRef.current) {
+        return true;
+      }
+      if (modalRef.current !== 'none') {
+        setModal('none');
+        return true;
+      }
+      if (screenRef.current === 'GAME') {
+        if (activeDailyDateRef.current) {
+          setActiveDailyDate(null);
+          setScreen('DAILY');
+        } else {
+          setScreen('LEVELS');
+        }
+        return true;
+      }
+      if (screenRef.current !== 'HOME') {
+        setActiveDailyDate(null);
+        setScreen('HOME');
+        return true;
+      }
+      return false;
+    };
+    return () => {
+      delete win.handleAndroidBack;
+    };
+  }, []);
+
   // Subscribe to Firebase Authentication state & load/merge cloud save + admin grants on sign-in
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
